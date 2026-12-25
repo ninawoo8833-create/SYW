@@ -638,23 +638,29 @@ const Counter=(()=>{
      }
      write(g,'S Y W   •   0 0 0 1',248,207,16,dark,'left',mono)
    }else{
-     // A flat, die-cut paper label with a single blue ink. The inset rules
-     // leave at least four blank modules on every side of the QR.
-     const stock='#f1e9c1',blue='#253883'
-     g.save();g.translate(262,133);g.rotate(-.085)
+     // The same 18-point yellow special as the DM covers. Align the tips
+     // with the upper corners of the code to keep the quiet zone clear.
+     const stock='#ffe01b',print='#bd1017'
+     g.save();g.translate(262,136.5);g.rotate(.215)
+     g.beginPath()
+     for(let j=0;j<36;j++){
+       const a=(j+1)*Math.PI/18,r=j%2?113:131
+       g.lineTo(r*Math.cos(a),r*Math.sin(a))
+     }
+     g.closePath()
      g.save()
      g.shadowColor='#52351455';g.shadowBlur=4;g.shadowOffsetY=2
-     box(g,-112,-118,224,236,stock,16)
+     g.fillStyle=stock;g.fill()
      g.restore()
-     g.beginPath();g.roundRect(-112,-118,224,236,16);g.clip()
-     g.strokeStyle=blue;g.lineWidth=1
-     g.beginPath();g.roundRect(-105.5,-111.5,211,223,10);g.stroke()
-     printQR(g,'wechat',0,-15,154,blue,null)
-     box(g,-105.5,81.5,211,2,blue)
-     write(g,'WECHAT',0,104,22,blue,'center',mono)
+     g.clip()
+     printQR(g,'wechat',0,-13.5,140,print,null)
+     g.save();g.translate(0,92);g.transform(1,0,-.13,1,0,0)
+     write(g,'WECHAT',0,0,27,print,'center',mono)
+     g.strokeStyle=print;g.lineWidth=1.2;g.lineJoin='round';g.strokeText('WECHAT',0,0)
+     g.restore()
      // Fine fibres embedded in the paper, with a lighter touch over the ink.
      for(let j=0;j<6400;j++){
-       const x=noise()*224-112,y=noise()*236-118,a=noise()*Math.PI,d=.35+noise()*2.5
+       const x=noise()*262-131,y=noise()*262-131,a=noise()*Math.PI,d=.35+noise()*2.5
        g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)
        g.globalAlpha=Math.abs(x)<78&&Math.abs(y+15)<78 ? .14 : .62
        g.lineWidth=noise()*.41+.12;g.strokeStyle=noise()<.52?'#fffdfca1':'#72542636';g.stroke()
@@ -671,7 +677,7 @@ const Counter=(()=>{
        const s=(noise()+noise()+noise()-1.5)
        const n=key==='site'
          ?(line+s*34+(noise()<.011?66:0))*(1-data[i]/255)
-         :(s*11+line+tooth[(r/3|0)*480+(x/3|0)]*11)*(data[i]<125 ? .45 : 1)
+         :(s*9+line+tooth[(r/3|0)*480+(x/3|0)]*9)*(data[i+1]<125 ? .4 : 1)
        for(let k=0;k<3;k++)data[i+k]+=n
      }
    }
