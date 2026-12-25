@@ -105,15 +105,55 @@ body.device #preview #sfx{bottom:3.8%}
 #checkout footer{font:700 .73em/1 Menlo,monospace;letter-spacing:.06em}
 #checkout footer output{font-size:1.16em;letter-spacing:.04em}
 #checkout footer span{letter-spacing:.12em}
-/* The four hands-on previews share one modal, created on demand. */
-#project-demo{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#133f94;color:#fff9e8;overflow:hidden}
-#project-demo[open]{display:flex;flex-direction:column}
-#project-demo::backdrop{background:#133f94}
-#project-demo button{flex:none;display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,1.65vw) 8px;border:0;background:transparent;color:inherit;cursor:pointer;font:700 15px/1.3 "Helvetica Neue",Arial,sans-serif;min-height:42px;text-align:left;touch-action:manipulation}
-#project-demo button:hover{color:#ffe46e}
-#project-demo button:focus-visible{outline:2px solid #ffe46e;outline-offset:-3px}
-#project-demo button b{font:400 25px/1 Arial,sans-serif}
-#project-demo iframe{min-height:0;flex:1 1 0;width:100%;border:0;display:block;background:#133f94}
+/* Live content follows the printed sheet’s transform. Only the demo and its tickets receive input. */
+#study{position:absolute;top:0;left:0;z-index:2;transform-origin:0 0;pointer-events:none;color:#fffef3;font:500 31px/1.16 "Nimbus Sans",Helvetica,Arial,sans-serif;letter-spacing:-.022em;overflow:hidden}
+#study[hidden],#study [hidden]{display:none}
+#study .sample-window{position:absolute;pointer-events:auto;top:150px;left:48px;width:390px;height:646px}
+#study .sample-window iframe{border:0;display:block;transform-origin:0 0}
+#study .device{position:absolute;left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%);isolation:isolate;width:406px;height:796px;padding:9px;border-radius:41px;background:linear-gradient(120deg,#3e3e42,#090a0b 21%,#111315 77%,#26272a);box-shadow:0 26px 40px -15px #24101e5e,0 8px 16px -7px #22101c77,inset 0 0 0 1px #232328,inset 0 0 0 2px #d5d1ca,inset 0 0 0 3px #77797c,inset 0 0 0 5px #101112}
+#study .device:before{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:53px;height:3px;border-radius:10px;box-shadow:inset 0 1px 1px black,0 1px 0 #ffffff1a;background:#17191b}
+#study .device:after{content:"";position:absolute;left:-2px;top:23%;width:2px;height:47px;background:#575456;box-shadow:0 58px #575456;border-radius:2px 0 0 2px}
+#study .screen{position:relative;overflow:hidden;width:100%;height:100%;border-radius:32px;background:#fff9e8;isolation:isolate}
+#study .screen iframe{display:block;inset:0;width:100%;height:100%;border-radius:inherit;transform:none}
+#study .caption{position:absolute;left:476px;top:153px;width:642px}
+#study .byline{font:700 23px/1.3 "Courier New",monospace;letter-spacing:0}
+#study h2{margin:18px 0 8px;font:700 72px/1.04 Helvetica,Arial,sans-serif;letter-spacing:-.046em}
+#study p{margin:0}
+#study .hook{width:93%;font-size:35px;line-height:1.1;text-wrap:balance}
+#study nav{display:flex;gap:16px;margin:44px 0 40px}
+#study button{position:relative;flex:1 1 0;border:0;min-height:73px;padding:12px 4px;font:700 27px/1.02 Helvetica,Arial,sans-serif;letter-spacing:-.035em;white-space:nowrap;box-shadow:3px 5px 8px #03142c52;cursor:pointer;pointer-events:auto;color:#121b2f;background:linear-gradient(transparent 5px,#bf0d14 5px 8px,transparent 8px calc(100% - 8px),#bf0d14 calc(100% - 8px) calc(100% - 5px),transparent calc(100% - 5px)) #fffef3;transform:rotate(-1.4deg);transition:transform .18s ease;touch-action:manipulation}
+#study button:nth-child(2){transform:rotate(1.4deg)}
+#study button[aria-pressed=true]{background-color:#ffdb15}
+#study button:hover,#study button:focus-visible{transform:translateY(-4px)}
+#study button:focus-visible{outline:3px solid white;outline-offset:4px}
+#study .decision{opacity:0;border-top:2px solid #fffef37d;padding-top:23px}
+#study .decision.show{opacity:1;transition:opacity .46s ease-in-out}
+#study .decision strong{display:block;margin-bottom:12px;font-size:36px;line-height:1.06;letter-spacing:-.034em;color:#ffdf24}
+#study .decision p{font-size:30px;line-height:1.16;text-wrap:pretty}
+#study .local{margin-top:21px;font:500 21px/1.3 Helvetica,Arial,sans-serif;letter-spacing:0}
+#study.wide .sample-window{top:157px;left:43px;width:684px;height:634px;overflow:hidden;background:#fffef3;outline:6px solid #fffef3;box-shadow:3px 8px 12px #00133b40}
+#study.wide .caption{left:766px;width:362px;top:217px}
+#study.wide h2{font-size:50px;white-space:nowrap;margin:0}
+#study.wide .byline,#study.wide .hook{display:none}
+#study.wide nav{margin:24px 0;gap:13px;flex-direction:column}
+#study.wide button{flex-basis:auto;min-height:61px}
+#study.wide .decision{padding-top:16px}
+#study.wide .decision strong{font-size:30px}
+#study.wide .decision p{font-size:24px;line-height:1.14}
+#study.wide .local{font-size:17px;margin-top:13px}
+#study.small .caption{inset:0;width:auto}
+#study.small h2,#study.small .byline,#study.small .local{display:none}
+#study.small .sample-window{left:21px;top:0;width:218px;height:calc(100% - 153px)}
+#study.small .hook{position:absolute;top:calc((100% - 153px)*.5 - 145px);left:248px;width:127px;font-size:18px;line-height:1.1}
+#study.small nav{margin:0;position:absolute;top:calc((100% - 153px)*.5 - 24px);left:246px;width:129px;flex-direction:column;gap:10px}
+#study.small button{font-size:16px;min-height:46px;flex-basis:auto}
+#study.small .decision{position:absolute;top:calc(100% - 142px);left:27px;width:348px;padding-top:11px;border-top-width:1px}
+#study.small .decision strong{font-size:19px;margin:0 0 6px}
+#study.small .decision p{font-size:15px;line-height:1.2}
+#study.small.wide .sample-window{left:28px;top:4px;width:346px;height:calc(100% - 222px);outline-width:3px}
+#study.small.wide nav{top:calc(100% - 202px);flex-direction:row;left:28px;width:346px}
+#study.small.wide button{flex:1 1 0}
+@media(prefers-reduced-motion:reduce){#study .decision.show,#study button{transition:none}}
 </style>
 <div id="tip" role="status" hidden></div><div id="preview"><canvas width="1920" height="1080" tabindex="0" aria-label="将货架上的商品拖到出现的购物篮中查看项目，也可以按数字键 1 至 9，按 Esc 返回，按 I 查看和拖动员工工牌，按 P 打印已浏览项目，按 S 保存小票，按 M 切换音效，按 F 切换全屏。停留或长按查看试吃券，点店招或按 R 看店员推荐，点黄牌或按 H 演示拖放。"></canvas><canvas id="phone" width="804" height="1748" tabindex="0" aria-label="左右滑动浏览货架，点按或拖入下方购物篮查看，长按试吃。"></canvas><button type="button" id="sfx" title="关闭音效 (M)" aria-label="音效" aria-keyshortcuts="M" aria-pressed="true">
   <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -124,6 +164,13 @@ body.device #preview #sfx{bottom:3.8%}
     </g>
   </svg>
 </button>
+<section id="study" hidden lang="en" aria-labelledby="study-title">
+ <div class="sample-window"></div>
+ <div class="caption"><div class="byline"></div><h2 id="study-title"></h2><p class="hook"></p>
+   <nav aria-label="Try the interactions"></nav>
+   <div class="decision" aria-live="polite"><strong></strong><p></p><div class="local" lang="zh-CN"></div></div>
+ </div>
+</section>
 <div id="checkout" hidden role="status" lang="en">
  <div class="print">
   <header><strong>SYW MART®</strong><span></span></header>
@@ -135,9 +182,6 @@ body.device #preview #sfx{bottom:3.8%}
  </div>
 </div>
 </div>
-<dialog id="project-demo" aria-label="Interactive project preview">
- <button type="button" autofocus><span>← Back to SYW MART</span><b aria-hidden="true">×</b></button>
-</dialog>
 <div id="entrance" role="progressbar" aria-label="Opening SYW MART" aria-valuemin="0" aria-valuemax="100">
  <div class="door left"><i class="rail"></i><i class="rail"></i></div><div class="door right"><i class="rail"></i><i class="rail"></i></div>
  <canvas id="scanTag" width="1950" height="1260" aria-hidden="true"></canvas>
@@ -925,7 +969,7 @@ function staffFrame(now,elapsed){
 }
 
 function startKey(e){
- if(ProjectDemo.active())return
+ if(ProjectDemo.key(e))return
  if(trip||!checkout.hidden){
    if(e.key==='Escape'&&!trip?.back){if(Pocket.active())Pocket.cancel(true);else home(true)}
    return
@@ -2407,6 +2451,9 @@ const Move=(()=>{
    }
    function announce(){
      if(!activePage())return
+     if(ProjectDemo.has(item,which)){
+       cv.setAttribute('aria-label',tools[toolNum()]+'，左右键切换项目，数字键切换预览，Esc 返回。');return
+     }
      if(special.applies()){
        const data=special.current()
        const text=data?[data.title,data.label,data.copy,...data.labels,...data.variants].join(' · '):defs[item].label+' · '+special.tabs().join(' · ')
@@ -2419,6 +2466,7 @@ const Move=(()=>{
    }
    function enter(j,n=0){
      if(deferPage(j,()=>enter(j,n)))return
+     ProjectDemo.hide()
      if(j===which&&isEvent()){change(n);return}
      const t=now(),old=which
      if(animated&&old!==j){
@@ -2430,8 +2478,8 @@ const Move=(()=>{
      which=j;slide=n;zoom=false;poses={};opened=t;clock=t;playing=false;dir=0;prepared=t+(animated?345:0)
      if(!special.applies())special.stop()
      if(special.applies())special.select(j,n)
-     else if(!isEvent()&&toolNum()===2){origin=prepared;offset=animated?0:1.1;playing=animated}
-     if(!special.applies()&&!isEvent()&&toolNum()===0){previous=values();changed=t}
+     else if(!ProjectDemo.has(item,j)&&!isEvent()&&toolNum()===2){origin=prepared;offset=animated?0:1.1;playing=animated}
+     if(!ProjectDemo.has(item,j)&&!special.applies()&&!isEvent()&&toolNum()===0){previous=values();changed=t}
      Foley.play('packet',.275,j<0?.93:1.09,0,1230)
      if(animated)Foley.play('clasp',.1,1.16,.32,1290)
      announce()
@@ -2479,6 +2527,7 @@ const Move=(()=>{
      }
      const {x,y}=pt(stand)
      if(x>842&&x<1146&&y>=52&&y<135)return 'all'
+     if(ProjectDemo.has(item,which))return y>130&&y<207&&x>920&&x<1135?(x>1023?'next':'prev'):''
      if(special.applies())return special.hit(x,y)
      if(isEvent()){
        if(y>=141&&y<209){
@@ -2588,6 +2637,7 @@ const Move=(()=>{
        return false
      }
      if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();step(k==='ArrowLeft'?-1:1);return true}
+     if(ProjectDemo.has(item,which))return false
      if(special.applies()){
        if(n>=0&&n<4)return special.action('choice'+n)||special.action('version'+n)
        if(k===' '||k==='Enter'){e.preventDefault();if(k===' '&&special.state().film)special.action('playback');else activate(zoom?'close':'zoom');return true}
@@ -2824,6 +2874,19 @@ const Move=(()=>{
    }
    function inside(t){
      if(which<0)return
+     if(ProjectDemo.has(item,which)){
+       if(item===8)put('panel8',0,0,1175,845)
+       else {
+         box(0,0,1175,845,cream);box(14,13,1147,818,'#383495')
+         const art=image('entry7')
+         c.drawImage(art,14,14,1162,83,27,64,830,61)
+         box(857,64,289,61,cream)
+         code('PROTOTYPE',766,177,23,cream,'left',160)
+       }
+       ticket(1000,95,266,60,item===8?'←  All treats':'←  Both tools',wave('all'),false)
+       nav(964,167,-1,53);nav(1082,167,1,53)
+       return
+     }
      if(special.applies()){special.draw(t);ticket(1000,95,266,60,item===8?"←  All treats":"←  All pages",wave("all"),false);return}
      if(isEvent())display(t);else testing(t)
      const a=wave('all')
@@ -2851,6 +2914,7 @@ const Move=(()=>{
          else inside(t)
          if(turn&&which>=0&&turn.old>=0)curl(turn.snap,image('leafBack'),1175,845,a,0,true)
          put('hardware',-42,-38,1260,948)
+         if(!turn&&ProjectDemo.has(item,which))ProjectDemo.place(cv,c,item,which,1175,845,false)
        })
        if(turn&&(turn.old<0||which<0))at(sheet,()=>{
          const f=which<0?1-a:a
@@ -3635,29 +3699,14 @@ const Pocket=(()=>{
    }
  }
  function tools(t){
-   const slot=Move.ed.toolNum()
    const y=paperTop(tone[item]),h=foot-y
    txt(meta[item].tabs[sub],25,y+39,30,cream,245)
    arrows(y+29)
-   const note=noteText[slot]
-   para(note[0],27,y+68,17,343,cream,2)
-   const ht=Math.min(344,h-284),w=ht*440/606,l=199-w/2,v=y+108
-   c.clearRect(0,0,1300,880);Move.ed.inside(t)
-   g.save();shadow(4);box(l-4,v-4,w+8,ht+8,cream);g.restore()
-   piece(cv,48,162,440,606,l,v,w,ht)
-   spot(l,v,w,ht,'toolArt')
-   if(slot===2){spot(l,v+ht*.84,w,ht*.09,'seek');focus={x:l,w}}
-   const top=v+ht+19,k=slot===3?2:3,span=346/k
-   const picks=[['Mia','Jo','Lou'],['Just me','Me + 1','Reply'],['Push','Breathe','Roll'],['All supported','One unsupported']][slot]
-   const ww=k===2?283:184
-   for(let j=0;j<k;j++){
-     const x=26+span*j
-     piece(cv,532+j*(ww+18)-5,525,ww+10,104,x-2,top-6,span-1,58)
-     spot(x-1,top-3,span,49,'pick'+j)
+   if(!from||!animated){
+     g.save();g.translate(0,y+58)
+     ProjectDemo.place(phone,g,item,sub,402,h-68,true)
+     g.restore()
    }
-   box(26,top+61,345,1,'#ffffff85')
-   txt('MY CHOICE',27,top+82,13,yellow,332,'left',mono)
-   para(note[1],27,top+104,15,344,cream,3)
    bottom(t)
  }
  function picture(im,x,y,w,h){
@@ -4095,7 +4144,7 @@ const Pocket=(()=>{
    if(t-toast<1750){box(45,foot-49,319,39,navy,20);txt(tip,205,foot-23,16,cream,300,'center')}
    status()
  }
- return {meta,teach,leave,cancel:goHome,active:activePhone,render,key,test:()=>({pos,max,mode,item,sub,large,pinned,edge,head,foot,spots})}
+ return {meta,teach,leave,cancel:goHome,active:activePhone,render,key,open,backToList:()=>handle('all'),test:()=>({pos,max,mode,item,sub,large,pinned,edge,head,foot,spots})}
 })()
 
 // The DM cover is independent of the films, tools and diagrams behind the price tags.
@@ -4145,44 +4194,163 @@ let pendingPage=null
 function clearRequest(){
  if(pendingPage){pendingPage=null;loading.hidden=true;loading.onclick=null}
 }
-// Intercept the same detail request for mouse, touch, swipes and keyboard.
-// Keep the existing spread under the modal so the receipt and Type Loops stay intact.
+// These controls live inside the same edition as its cover and its other pages.
 const ProjectDemo=(()=>{
- const dialog=document.getElementById('project-demo')
  const routes={7:['studio','batch'],8:[null,'party','diary']}
- const back=dialog.querySelector('button')
- let frame=null
- function close(){
-   if(!dialog.open)return
-   dialog.close()
-   frame?.remove()
-   frame=null
-   pointer=null
+ const catalog={
+party:['My 30th','09 B','CHECKOUT TREATS','Come dressed as me. Keep the outfit a surprise.','PERSONAL · DESIGN & CODE','本地试用 · 不上传照片或认领礼物',[
+['invitation','Invitation','','',''],
+['mail','Send a letter','One look per guest.','Each guest submits one photo. I timed the folds to cover the upload and held the seal until it finished. The photos could go to print without spoiling the surprise for me.','点照片看全身造型，试着把人数改成两位，再切回一位寄信。'],
+['wish','Pick a gift','Some gifts can repeat.','Wine and candles stay available. For one-off gifts, a checkmark reserves the item. Only the person who picked it can undo it.','试着勾选酒和电陶炉，再取消一项。已被别人认领的礼物不能改。']]],
+diary:['Drink Diary','09 C','CHECKOUT TREATS','What did we talk about over that second drink?','PERSONAL · DESIGN & CODE','虚构酒记 · 仅保留本次操作',[
+['home','At the table','Start with the glass.','I paired five dimensions of taste with the people and conversation at the table. The next round can keep the same bar and friends.','打开记一杯，试填酒名、风味和今晚聊过的事。'],
+['journal','One night','One entry per gathering.','I grouped rounds by date and who was there. Open the December 19 entry to see how the conversation moved from a late film to the snow outside.','点开 12 月 19 日的酒记，翻看同桌的两杯酒。'],
+['flavor','One year','From words to themes.','I kept the original words in close view. Pinch in to see a year of recurring themes, or pick a friend to see which topics you shared.','在话题气泡上双指捏合，或点查看年度主题。下方可切换同伴。']]],
+studio:['Motion Studio','08 A','DESIGN TOOLS','Where should a camera move land? Where should practice begin?','WORK · INTERACTIVE PROTOTYPE','静音样片 · 曲线编排为演示示例',[
+['timeline','Motion timeline','Move the timing. Keep the move.','Each line plots one camera control. Dragging shifts the whole curve without stretching it. Overlaps get separate lanes so both motions stay editable.','把右绕回焦拖到相邻曲线上，调强度，看原片和效果如何同步。'],
+['practice','Dance loops','An elbow leads the beat.','At 5.68s the arms are already opening. I started the loop 0.40s earlier so the dancer can see how to get there. Selecting adjacent phrases keeps the original transition intact.','对比八拍和起势，再点连续多选、动作卡或切点，试练衔接。']]],
+batch:['Asset Toolkit','08 B','DESIGN TOOLS','One crop across a whole set of filters.','WORK · INTERACTIVE PROTOTYPE','真实滤镜样片 · 批处理为本地模拟',[
+['crop','Frame once','One framing decision.','I linked the crop across a batch so each 600 × 600 thumbnail shows the same part of the image. That leaves the filter as the only variable.','拖动或放大左图，对照右侧六张缩略图的构图。'],
+['skip','Skip & continue','Keep the good files.','A filter that needs its own rendering engine gets a separate entry in the log. The next file still runs and keeps its package name.','试跑一次，观察第四项跳过后，第五、第六项如何继续处理。']]]
+};
+ const layer=document.getElementById('study'),slot=layer.querySelector('.sample-window')
+ const title=layer.querySelector('h2'),byline=layer.querySelector('.byline'),hook=layer.querySelector('.hook')
+ const tabs=layer.querySelector('nav'),note=layer.querySelector('.decision'),local=layer.querySelector('.local')
+ const has=(i,j)=>!!routes[i]?.[j]
+ let project='',view='',frames={},current=null,screen=null,tiny=false,geometry='',sheet=null
+ function hide(){
+   if(!project)return
+   layer.hidden=true;project='';view='';current=screen=sheet=null;geometry=''
+   frames={};slot.replaceChildren();tabs.replaceChildren();note.classList.remove('show')
  }
- back.addEventListener('click',close)
- dialog.addEventListener('cancel',e=>{e.preventDefault();close()})
- window.addEventListener('message',e=>{
-   if(frame&&e.source===frame.contentWindow&&e.origin===location.origin&&e.data?.type==='syw-close-preview')close()
- })
- function open(i,j){
+ function guard(){
+   if(project&&(mode!=='project'||trip||!checkout.hidden||routes[item]?.[Move.ed.read().which]!==project))hide()
+ }
+ const options=()=>catalog[project][6]
+ function send(f,key){
+   if(f?.dataset.loaded)f.contentWindow.postMessage({syw:1,view:key},location.origin)
+ }
+ function fit(){
+   if(!current)return
+   const w=slot.clientWidth,h=slot.clientHeight
+   if(!w||!h)return
+   if(screen!==slot){
+     screen.parentElement.style.transform='translate(-50%,-50%) scale('+Math.min(w/406,h/796)+')'
+   }else{
+     const width=tiny?360:({timeline:1000,practice:1030,batch:965}[view]||965)
+     const scale=w/width
+     current.style.cssText='width:'+width+'px;height:'+Math.ceil(h/scale)+'px;transform:scale('+scale+')'
+   }
+ }
+ function mark(v){
+   view=v
+   Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(options()[i][0]===v)))
+ }
+ function describe(v){
+   const entry=options().find(row=>row[0]===v)
+   if(!entry)return
+   mark(v)
+   note.querySelector('strong').textContent=entry[2]
+   note.querySelector('p').textContent=entry[3]
+   local.textContent=entry[4]||''
+   note.classList.toggle('show',!!entry[3])
+ }
+ function choose(index){
+   const row=options()[index]
+   if(!row)return
+   const [v,label]=row,key=project==='studio'?v:project
+   if(v===view&&project!=='party'){send(current,v);return}
+   mark(v)
+   note.classList.remove('show')
+   if(current&&current!==frames[key]){send(current,'pause-demo');current.hidden=true}
+   let frame=frames[key]
+   if(!frame){
+     frame=frames[key]=document.createElement('iframe')
+     frame.setAttribute('sandbox','allow-scripts allow-forms allow-same-origin')
+     frame.referrerPolicy='no-referrer'
+     frame.onload=()=>{
+       frame.dataset.loaded='1'
+       if(frame===current){fit();send(frame,view)}
+       else if(frame.isConnected)send(frame,'pause-demo')
+     }
+     frame.src='assets/mart/project-previews/'+key+'.html?r=3'+(project==='party'?'':'#'+v)
+     screen.append(frame)
+   }
+   current=frame;frame.hidden=false;frame.title=title.textContent+' · '+label
+   fit();send(frame,v)
+   if(project!=='party')describe(v)
+ }
+ function mount(key,mobile,canvas){
+   hide();project=key;tiny=mobile;sheet=canvas
+   const data=catalog[key],portrait=key==='party'||key==='diary'
+   layer.className=(portrait?'':'wide')+(tiny?' small':'')
+   layer.dataset.project=key;layer.hidden=false
+   title.textContent=data[0];byline.textContent=data[4];hook.textContent=data[3]
+   screen=slot
+   if(portrait){
+     const device=document.createElement('div');device.className='device'
+     screen=document.createElement('div');screen.className='screen'
+     device.append(screen);slot.append(device)
+   }
+   options().forEach((entry,i)=>{
+     const button=document.createElement('button')
+     button.type='button';button.textContent=entry[1];button.onclick=()=>choose(i)
+     tabs.append(button)
+   })
+   choose(0)
+ }
+ function place(canvas,ctx,i,j,w,h,mobile){
    const key=routes[i]?.[j]
-   if(!key)return false
-   if(dialog.open)return true
-   pointer=null
-   back.querySelector('span').textContent=i===7?'← Back to Tools':'← Back to Pick & Mix'
-   frame=document.createElement('iframe')
-   frame.title=Pocket.meta[i].tabs[j]+' · SYW MART'
-   frame.src='assets/mart/project-previews/index.html?r=2#'+key
-   dialog.append(frame)
-   dialog.showModal()
-   return true
+   if(!key||trip||mode!=='project')return
+   const m=ctx.getTransform()
+   const stamp=[canvas.width,canvas.height,canvas.clientWidth,canvas.clientHeight,m.a,m.b,m.c,m.d,m.e,m.f,w,h].join('/')
+   if(key!==project||tiny!==mobile)mount(key,mobile,canvas)
+   if(stamp===geometry)return
+   geometry=stamp
+   const rect=canvas.getBoundingClientRect(),parent=layer.parentElement.getBoundingClientRect()
+   const sx=rect.width/canvas.width,sy=rect.height/canvas.height
+   layer.style.width=w+'px';layer.style.height=h+'px'
+   layer.style.transform='matrix('+[m.a*sx,m.b*sy,m.c*sx,m.d*sy,m.e*sx+rect.left-parent.left,m.f*sy+rect.top-parent.top].join(',')+')'
+   fit()
  }
- return {open,active:()=>dialog.open}
+ function key(e){
+   if(!project||e.ctrlKey||e.metaKey||e.altKey)return false
+   if(/^[1-3]$/.test(e.key)){choose(+e.key-1);return true}
+   return (e.key===' '||e.key==='Enter')&&tabs.contains(e.target)
+ }
+ window.addEventListener('message',e=>{
+   if(!current||e.source!==current.contentWindow||e.origin!==location.origin||e.data?.syw!==1)return
+   const data=e.data
+   if(data.escape){sheet.focus({preventScroll:true});if(tiny)Pocket.backToList();else Move.ed.enter(-1);return}
+   if(project==='party'&&data.settled)describe(data.settled)
+   if(project==='diary'&&data.route&&data.route!==view)describe(data.route)
+   if(project==='party'&&view==='mail'&&data.stage){
+     local.textContent=data.stage==='saved'?'信已投递。点修改我的回信重新体验，或去勾选礼物。':data.stage!=='idle'?'信纸正在折起，确认照片就绪后才会封口。':data.attendance!=='yes'?'未确认到场时，可以不交造型照。':data.people!==data.number?'已放入 '+data.number+' 张照片，'+data.people+' 位来宾需要 '+data.people+' 张。':options()[1][4]
+   }
+ })
+ // A bookmarked preview still enters through its own basket and cover.
+ let link=null
+ function start(){
+   const name=location.hash.slice(1)
+   if(!name)return
+   for(const i of [7,8]){
+     const j=routes[i].indexOf(name)
+     if(j<0)continue
+     link={i,j}
+     startKey({key:String(i+1),isTrusted:false})
+     return
+   }
+ }
+ function follow(){
+   if(!link||mode!=='project'||trip||!checkout.hidden)return
+   const {i,j}=link;link=null
+   if(item===i){if(Pocket.active())Pocket.open(j);else Move.ed.enter(j)}
+ }
+ return {place,has,hide,guard,key,start,follow}
 })()
 function deferPage(j,resume){
  clearRequest()
  if(j<0)return false
- if(ProjectDemo.open(item,j))return true
  const names=['binder',covers[item],...details(item,j)]
  if(names.every(k=>loadedPacks.has(k)))return false
  pendingPage={i:item,j,names,resume,since:performance.now()}
@@ -4300,7 +4468,7 @@ function startCheckout(i,x){
 
 let waitStart=0,lastProject=-1
 function tick(now){
- if(ProjectDemo.active()){requestAnimationFrame(tick);return}
+ ProjectDemo.guard();ProjectDemo.follow()
  // Freeze the canvas behind the scrim until the label has faded out.
  if(!checkout.hidden){requestAnimationFrame(tick);return}
  // The first visible frame starts the trip. Scanning never consumes its time.
@@ -4483,6 +4651,7 @@ function startShop(now){
  cv.addEventListener('pointerleave',()=>{if((mode==='project'||mode==='shelf')&&active===null||(mode==='staff'||mode==='slip')&&!hand){pointer=null;hot=-1}})
  window.addEventListener('keydown',startKey);window.addEventListener('blur',()=>{if(mode==='project'&&(item>=0)){Move.up(true);pointer=null}if(hand)releasePass();if(mode==='drag')end(false,performance.now());if(mode==='shelf')Merch.finishFinger(performance.now(),true);if(mode==='staff'||mode==='slip'||mode==='shelf'){pointer=null;hot=-1}})
  tick(now)
+ ProjectDemo.start()
 }
 Entrance.scan(.08)
 load('shelf').then(ok=>{
