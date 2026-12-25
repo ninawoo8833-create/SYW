@@ -914,6 +914,7 @@ function staffAt(now){
   return Pendant.enter(age)
 }
 function openStaff(){
+  CallButton.called()
   load('paper')
   Foley.play('pop',.21,1.02);Foley.play('clasp',.45,1,animated?.224:.01);staffX=960;staffScale=.92;backdrop=null;hot=-1;tried=false;free=hand=null;mode='staff';ts=performance.now()
   hanging=staffAt(ts)
@@ -2965,6 +2966,68 @@ const Move=(()=>{
 })()
 
 
+// The fixed plate, bezel and yellow switch share a single 386 × 179 sprite.
+const CallButton=(()=>{
+ const cx=79.5,cy=89.5
+ let face,film,plate,over=false,called=false,next=0,start=-1e5,duration=0
+ function prepare(){
+   const src=images.button
+   const canvas=document.createElement('canvas')
+   canvas.width=src.width;canvas.height=src.height
+   plate=canvas.getContext('2d')
+   face=canvas.cloneNode()
+   const g=face.getContext('2d')
+   g.drawImage(src,0,0)
+   // Leave the printed bell, black rim and white sign out of the reflection.
+   const pixels=g.getImageData(0,0,face.width,face.height),p=pixels.data
+   for(let k=0;k<p.length;k+=4){
+     p[k+3]*=cl((p[k+1]-105)/68)*cl((p[k]-p[k+2]-46)/62)
+   }
+   g.putImageData(pixels,0,0)
+   film=canvas.cloneNode().getContext('2d')
+ }
+ function sweep(u){
+   const x=cx+(u-.5)*190
+   const beam=film.createLinearGradient(x-24,cy-11,x+24,cy+11)
+   for(const [stop,a] of [[0,0],[.28,.18],[.47,.76],[.53,.86],[.67,.32],[1,0]]){
+     beam.addColorStop(stop,'rgba(255,255,235,'+a+')')
+   }
+   film.globalCompositeOperation='copy'
+   film.drawImage(face,0,0)
+   film.globalCompositeOperation='source-in'
+   film.fillStyle=beam;film.fillRect(0,0,face.width,face.height)
+ }
+ function image(now,idle,hover=false,lift=0,pressed=false){
+   const src=images.button
+   if(!animated||!ready)return src
+   // Wait for the shopping lesson and other interactions to settle.
+   if(!idle||!next)next=Math.max(next,now+950)
+   if(hover&&!over){
+     if(now-start>=duration){start=now;duration=510}
+     next=now+9000
+   }else if(!called&&idle&&now>=next){
+     start=now;duration=820;next=now+9000
+   }
+   over=hover
+   const shining=(idle||hover)&&now-start<duration&&!pressed
+   if(!shining&&lift<.005&&!pressed)return src
+   if(!plate)prepare()
+   plate.globalCompositeOperation='copy'
+   plate.drawImage(src,0,0)
+   plate.globalCompositeOperation='source-over'
+   plate.save()
+   plate.beginPath();plate.ellipse(cx,cy,58,61,0,0,Math.PI*2);plate.clip()
+   // Only the cap travels. The four mounting screws stay fixed.
+   const scale=pressed?.975:1+.028*lift
+   plate.translate(cx,cy+(pressed?3:-2.6*lift));plate.scale(scale,scale);plate.translate(-cx,-cy)
+   if(pressed||lift>.005)plate.drawImage(src,0,0)
+   if(shining){sweep((now-start)/duration);plate.drawImage(film.canvas,0,0)}
+   plate.restore()
+   return plate.canvas
+ }
+ return {image,called(){called=true;over=false;start=-1e5}}
+})()
+
 const Merch=(()=>{
  const blue='#131f3e',yellow='#ffdc13',red='#b80d16',paper='#fffbed'
  const calm= !animated
@@ -3182,8 +3245,13 @@ const Merch=(()=>{
      if(animated&&q>=0&&q<.68)c.drawImage(letterShine(q/.68),-w/2,-h/2,w,h)
      c.restore()
    })
-   let s=1+.085*staff
-   View.at(867,87,()=>{c.save();c.shadowColor='#2f0106a3';c.shadowOffsetX=1.3;c.shadowOffsetY=3;c.shadowBlur=4.3;const h=66*(1+.02*staff);draw('button',867,87,h*images.button.width/images.button.height,h);c.restore()})
+   View.at(867,87,()=>{
+     const idle=mode==='shelf'&&!trip&&guide<0&&!key&&aim<0&&beltHit()<0&&q>.8
+     const plate=CallButton.image(now,idle,key==='staff',staff,mode==='staff'&&now-ts<110)
+     const h=66,w=h*plate.width/plate.height
+     c.save();c.shadowColor='#2f0106a3';c.shadowOffsetX=1.3;c.shadowOffsetY=3;c.shadowBlur=4.3
+     c.drawImage(plate,867-w/2,87-h/2,w,h);c.restore()
+   })
    sign.angle=animated?rad*(.48*Math.sin(now*.00167)+spin((now-signTime)*.001,14,4.1)*5.5):0
    c.save();c.translate(sign.x,0);c.scale(sign.scale/View.sx,sign.scale/View.sy)
    c.rotate(sign.angle);c.translate(0,signOffset())
@@ -3541,7 +3609,9 @@ const Pocket=(()=>{
   if(mode==='shelf'&&!projectHeader){
     pic('logo',7,y-22,181,46)
     const h=82*images.button.height/images.button.width
-    pic('button',197,y-h/2,82,h);spot(0,T,192,82,'lucky');spot(192,T,91,82,'call')
+    const idle=lesson<0&&!touch&&!fall&&!trip&&pinned<0&&Math.abs(pos-target)<.5
+    pic(CallButton.image(t,idle,false,0,touch?.key==='call'),197,y-h/2,82,h)
+    spot(0,T,192,82,'lucky');spot(192,T,91,82,'call')
   }else{
     txt('←',17,y+9,27,cream,32);txt('Back to shelves',54,y+7,20,cream,149)
     spot(0,T,230,83,'home')
