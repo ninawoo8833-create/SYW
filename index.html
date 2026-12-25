@@ -320,11 +320,12 @@ function badge(txt,x,y,color='#ffde21'){
  c.save();c.translate(x,y);c.scale(1/View.sx,1/View.sy);c.beginPath();c.roundRect(-140,-31,280,62,32);c.fillStyle=color;c.fill()
  c.fillStyle='#131d30';c.textAlign='center';c.font='700 32px "Nimbus Sans", Helvetica,Arial,sans-serif';c.fillText(txt,0,11);c.restore()
 }
-let mode='shelf',item=-1,hot=-1,pointer=null,active=null,ts=0,last=0,pose=null,pre=null,bx=0,by=0,angle=0,velocity=0,pastX=0,born=0,lastPose=null,ready=false
+let mode='shelf',item=-1,hot=-1,pointer=null,active=null,ts=0,last=0,pose=null,pre=null,angle=0,velocity=0,pastX=0,born=0,lastPose=null,ready=false
 const heat=defs.map(()=>0),activePose=i=>blend(defs[i].pos,defs[i].hover,heat[i])
 function hit(x,y){return defs.findIndex((s,i)=>Math.abs(s.x-x)<(178)&&y>s.y-305&&y<s.y+83)}
 function point(e){let r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*1920/r.width,y:(e.clientY-r.top)*1080/r.height}}
-function inside(){return pointer&&Math.abs(pointer.x-bx)*View.sx<243&&Math.abs(pointer.y-by)*View.sy<310}
+const basketX=346,basketY=545,projectY=628
+function inside(){return pointer&&Math.abs(pointer.x-basketX)*View.sx<243&&Math.abs(pointer.y-basketY)*View.sy<310}
 // Each embedded take is a recording. All playback runs locally after a user gesture.
 const Foley=(()=>{
  const samples={"packet":[0,37006],"clasp":[37006,25678],"basket":[62684,29198],"pop":[91882,23502],"scan":[115384,22286],"receipt":[137670,92910]},button=document.getElementById('sfx'),AC=window.AudioContext||window.webkitAudioContext
@@ -420,14 +421,13 @@ const Foley=(()=>{
 function begin(i,now){
  projectReady(i);Foley.pickup(i)
  item=i;let d=defs[i];pose=View.pose(i,activePose(i))
- bx=d.x<960?1510:410;by=545
  let px=(pointer.x-pose[0])*View.sx,py=(pointer.y-pose[1])*View.sy,a=pose[3]*rad
  pre={x:pointer.x,y:pointer.y,rx:cl((px*Math.cos(a)+py*Math.sin(a))/pose[2],-d.r*.40,d.r*.40),ry:cl((py*Math.cos(a)-px*Math.sin(a))/pose[2],-.41,.41),angle:pose[3],initial:pose.slice()}
  angle=pose[3];velocity=0;pastX=pointer.x;mode='drag';born=ts=now
 }
 function end(ok,now){
  if(mode!=='drag')return
- if(ok)startCheckout(item,bx);else Foley.drop(false,item,bx)
+ if(ok)startCheckout(item,basketX);else Foley.drop(false,item,basketX)
  lastPose=pose.slice();ts=now;mode=ok?'drop':'return';hot=-1;active=null
 }
 const defaultLabel=cv.getAttribute?.('aria-label')
@@ -440,7 +440,6 @@ const defaultLabel=cv.getAttribute?.('aria-label')
        trip.previous=copyFrame(cv)
        Move.reset()
        lastPose=View.pose(item,defs[item].pos)
-       bx=defs[item].x<960?1510:410;by=545
        mode='drop';pointer=null;hot=-1;Merch.idle()
      }
      return
@@ -884,8 +883,8 @@ function receiptHit(e){
  if(hit==='site'){window.open(markets.url,'_blank','noopener,noreferrer');return}
  if(hit==='wechat'||hit==='close'){scanBig=hit==='wechat';Foley.play('pop',.21,scanBig?1.14:.95);return}
  if(typeof hit==='number'){
-  item=hit;mode='drop';born=ts=now;by=545;bx=410;hand=free=null
-  lastPose=[960,530,140,0];startCheckout(hit,960)
+  item=hit;mode='drop';born=ts=now;hand=free=null
+  lastPose=[960,530,140,0];startCheckout(hit,basketX)
   cv.setAttribute?.('aria-label',defaultLabel)
   Move.reset();Move.announce()
  }
@@ -3323,29 +3322,31 @@ const Merch=(()=>{
    c.fillStyle='#22171280';c.fillRect(174,24,64,3)
    c.restore()
  }
+ const guideItem=4
  function teach(now){guide=now;step=0;performance.mark('shop-guide')}
  function demo(now){
+   const [sx,sy]=defs[guideItem].pos
    let u=(now-guide)/1000
    if(guide<0||mode!=='shelf')return
    const fade=calm?1:ease(0,.21,u)*(1-ease(2.34,.29,u))
    if(calm)u=1.15
-   else if(!step&&u>=.35){step=1;Foley.play('packet',.28,1.14,0,240)}
-   else if(step===1&&u>=1.648){step=2;Foley.play('basket',.39,1.055,0,1510)}
+   else if(!step&&u>=.35){step=1;Foley.play('packet',.28,1.14,0,sx)}
+   else if(step===1&&u>=1.648){step=2;Foley.play('basket',.39,1.055,0,basketX)}
    const v=ease(.52,1.12,u),w=ease(1.64,.26,u),dy=Math.sin(Math.PI*v)
    c.save();c.globalAlpha=.58*fade;c.fillStyle='#070f25';c.fillRect(0,178,1920,818);c.restore()
    const scale=.735+w*.03
-   View.at(1510,545,()=>draw(w>.07?'picked':'bucket',1510,545+14*spin(u-1.64,22,6),720*scale,900*scale,3,fade))
-   const px=230+v*1280,py=363+182*v-119*dy
+   View.at(basketX,basketY,()=>draw(w>.07?'picked':'bucket',basketX,basketY+14*spin(u-1.64,22,6),720*scale,900*scale,-3,fade))
+   const px=mix(sx,basketX,v),py=mix(sy,basketY,v)-119*dy
    c.save();c.globalAlpha=fade*(1-w);c.beginPath()
    for(let k=0;k<=40;k++){
      const x=k/40
-     c.lineTo(230+1280*x,363+182*x-119*Math.sin(x*Math.PI))
+     c.lineTo(mix(sx,basketX,x),mix(sy,basketY,x)-119*Math.sin(x*Math.PI))
    }
    c.setLineDash([13,21]);c.lineWidth=6;c.strokeStyle=yellow;c.lineCap='round';c.stroke();c.restore()
    let h=282+dy*38
-   c.save();c.globalAlpha=fade;View.held(0,[px,py,h,-6+18*dy]);c.restore()
+   c.save();c.globalAlpha=fade;View.held(guideItem,[px,py,h,6-18*dy]);c.restore()
    draw(u>.31&&w<.1?'grab':'glove',px+67+w*142,py+22+w*94,99,100,-10,fade)
-   c.save();c.globalAlpha=fade;c.translate(879,707);c.scale(1/View.sx,1/View.sy);c.rotate(-.038)
+   c.save();c.globalAlpha=fade;c.translate(1020,707);c.scale(1/View.sx,1/View.sy);c.rotate(-.038)
    c.shadowColor='#160f1460';c.shadowBlur=9;c.shadowOffsetY=7
    c.fillStyle=yellow;c.fillRect(-293,-85,586,170);c.shadowColor='transparent';c.strokeStyle=red;c.lineWidth=3;c.strokeRect(-284,-76,568,152);c.fillStyle=red;c.fillRect(-263,-7,526,2)
    logotype('How to Shop?',-261,-20,54,red,400)
@@ -3382,7 +3383,7 @@ const Merch=(()=>{
    if(!browsing)alpha=0
    draw('base',960,540,1920,1080)
    drawBelt(dt,category)
-   for(let i=0;i<defs.length;i++)View.at(defs[i].x,defs[i].y,()=>slot(i,now,dt,i===item||i===0&&guide>=0,category))
+   for(let i=0;i<defs.length;i++)View.at(defs[i].x,defs[i].y,()=>slot(i,now,dt,i===item||i===guideItem&&guide>=0,category))
    // One continuous shelf-light falloff rather than hard-edged tiles.
    for(let k=0;k<2;k++){
      const ids=k?[5,6,7,8]:[0,1,2,3,4]
@@ -3571,7 +3572,6 @@ const Pocket=(()=>{
    const lift=fall?1+.16*sm(age/180)-.06*hit:aim?1.16:1
    const bh=Math.min(204,hz*.95)*lift,bw=bh*.8
    rot(aim?136:110,y+6*hit,aim?3:-7+4*hit)
-   if(aim){g.save();shadow(4);box(-bw/2-3,-bh/2-5,bw+6,bh+10,yellow,18);g.restore()}
    pic(fall&&age>=285?'picked':'bucket',-bw/2,-bh/2,bw,bh)
    g.restore()
    const u=cl(hz/185,.69,1.09)
@@ -4524,14 +4524,13 @@ function tick(now){
   let dim=ret?1-sm(elapsed/.28):entry,shrink=ret?sm(elapsed/.32):0
   if(drop&&trip?.back){entry=out(flight/200);dim=entry}
   const slide=drop?settleStep((flight-265)/660):open
-  let x=mix(bx+(bx>960?1:-1)*760*(1-entry+shrink),346,slide),y=mix(by,628,slide)
+  const x=basketX-760*(1-entry+shrink)*(1-slide),y=mix(basketY,projectY,slide)
   let vib=drop&&animated?impact(flight):0
   let z=mix(.706+(drag&&target?.054:0),1,slide)-vib*.055
   if(!picked&&open<1){c.fillStyle='rgba(12,18,31,'+dim*.54+')';c.fillRect(0,0,1920,1080)}
   if(open>0){if(hasFront(item))Move.page(now,open);else Move.indexPage(open)}
   View.at(x,y,()=>{
-  if(drag&&target){c.save();c.fillStyle='#ffde21';c.beginPath();c.roundRect(x-235,y-317,470,610,60);c.fill();c.restore()}
-  let rot=mix(bx>960?3:-3,-3,slide)+vib*4
+  const rot=-3+vib*4
   draw((drop&&flight>=285)||picked?'picked':'bucket',x,y+vib*22,720*z,900*z,rot)
   })
   if(drag)badge(target?'Release':'Drop to open',x,y+335/View.sy,target?'#ffdf17':'#fffdf5')
@@ -4549,9 +4548,11 @@ function tick(now){
   }else{
    let dst=[x,y+vib*19,s.fh*z,-10+vib*6]
    if(drop){
-     const q=cl(flight/285),arc=4*q*(1-q)
-     const moving=blend(lastPose,dst,sm(q))
-     moving[1]-=arc*114/View.sy;moving[3]+=arc*9
+     // On return the product leaves the project position independently of the exiting basket.
+     const back=trip?.back,q=cl(flight/(back?480:285)),t=sm(q)
+     const moving=blend(lastPose,back?[basketX,projectY,s.fh,-10]:dst,t)
+     const u=back?t:q,arc=4*u*(1-u)
+     moving[1]-=arc*(back?42:114)/View.sy;moving[3]+=arc*9
      View.held(item,moving)
    }else View.held(item,dst)
    if(drop&&!trip?.back&&flight>=tripLength){trip=null;mode='project';recordView(item,now);Move.reset();Move.announce()}
@@ -4611,6 +4612,16 @@ async function unpack(name,priority,attempt){
    }finally{URL.revokeObjectURL(url)}
  }))
  for(const [key,im]of result)images[key]=im
+ if(name==='shelf'){
+   // Both 720×900 sprites share the sticker position. Keep only the empty count
+   // from the opaque sprite so the mesh stays transparent throughout the trip.
+   const basket=document.createElement('canvas')
+   basket.width=images.picked.width;basket.height=images.picked.height
+   const ctx=basket.getContext('2d')
+   ctx.drawImage(images.picked,0,0)
+   ctx.drawImage(images.bucket,100,665,96,104,100,665,96,104)
+   images.bucket=basket
+ }
  loadedPacks.add(name)
 }
 async function fetchWithRetry(name,priority){
