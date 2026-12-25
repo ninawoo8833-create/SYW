@@ -387,7 +387,21 @@ function end(ok,now){
  lastPose=pose.slice();ts=now;mode=ok?'drop':'return';hot=-1;active=null
 }
 const defaultLabel=cv.getAttribute?.('aria-label')
- function home(){
+ function home(immediate=false){
+   if(!immediate&&animated&&mode==='project'&&item>=0&&!trip){
+     clearRequest()
+     trip={back:true,start:null,age:tripLength}
+     if(document.body.classList.contains('portrait'))Pocket.leave()
+     else{
+       trip.previous=copyFrame(cv)
+       Move.reset()
+       lastPose=View.pose(item,defs[item].pos)
+       bx=defs[item].x<960?1510:410;by=545
+       mode='drop';pointer=null;hot=-1;Merch.idle()
+     }
+     return
+   }
+   trip=null
    cancelScan();scanBig=false;Move.reset()
    Merch.idle();if(mode!=='return'&&mode!=='shelf')Foley.play('pop',.245,.89)
    hand=free=hanging=null
@@ -397,7 +411,7 @@ const defaultLabel=cv.getAttribute?.('aria-label')
    if(ready)warmShelf()
  }
 function pointerdown(e){
- if(!ready||block||!checkout.hidden||active!==null||e.button>0)return
+ if(!ready||block||trip||!checkout.hidden||active!==null||e.button>0)return
  Foley.wake();pointer=point(e)
  if(mode==='staff'){takePass(e);return}
  if(mode==='slip'){receiptHit(e);return}
@@ -820,7 +834,8 @@ function receiptHit(e){
  if(hit==='site'){window.open(markets.url,'_blank','noopener,noreferrer');return}
  if(hit==='wechat'||hit==='close'){scanBig=hit==='wechat';Foley.play('pop',.21,scanBig?1.14:.95);return}
  if(typeof hit==='number'){
-  startCheckout(hit,960);item=hit;mode='project';ts=now;by=545;bx=410;hand=free=null
+  item=hit;mode='drop';born=ts=now;by=545;bx=410;hand=free=null
+  lastPose=[960,530,140,0];startCheckout(hit,960)
   cv.setAttribute?.('aria-label',defaultLabel)
   Move.reset();Move.announce()
  }
@@ -905,8 +920,8 @@ function staffFrame(now,elapsed){
 
 function startKey(e){
  if(ProjectDemo.active())return
- if(!checkout.hidden){
-   if(e.key==='Escape'){if(Pocket.active())Pocket.cancel();else home()}
+ if(trip||!checkout.hidden){
+   if(e.key==='Escape'&&!trip?.back){if(Pocket.active())Pocket.cancel(true);else home(true)}
    return
  }
  if(pendingPage&&e.key==='Escape'){clearRequest();return}
@@ -1203,7 +1218,16 @@ const Move=(()=>{
    const z=unit()
    View.at(d.x,d.y,()=>{
      c.save();c.translate(d.x,d.y);c.rotate(d.r*rad);c.scale(z*d.sx,z*d.sy)
-     c.translate(-d.w/2,-d.h/2);fn();c.restore()
+     c.translate(-d.w/2,-d.h/2)
+     if(trip&&(d===sheet||d===stand))placePaper(c,0,0,d.w,d.h,1100*View.sy/z)
+     if(trip&&d===sheet){
+       // Print the face once per trip. The same physical stack carries every SKU.
+       if(!trip.face)trip.face=printSurface(1280,980,1.2,pen=>{
+         pen.translate(50,40);using(pen,fn)
+       })
+       c.drawImage(trip.face,-50,-40,1280,980)
+     }else fn()
+     c.restore()
    })
  }
  function pt(d,p=pointer){
@@ -1395,7 +1419,7 @@ const Move=(()=>{
      type('←  Back to shelves',1110,104,48,475,cream,'center')
    }
    at(sheet,()=>{
-     c.translate(0,158*(1-open));c.rotate(.03*(1-open))
+     if(image('stack'))put('stack',-50,-40,1280,980)
      shadow(14,5,10);box(-3,-3,1186,906,cream);c.shadowColor='transparent'
      box(0,0,156,64,red);code('ITEM '+two(item+1),77,42,28,cream,'center')
      code(info.dept,177,42,27,ink)
@@ -1640,7 +1664,6 @@ const Move=(()=>{
    }
    if(tool<0&&!turn){
      at(sheet,()=>{
-       c.translate(0,168*(1-open));c.rotate(.035*(1-open))
        put('stack',-50,-40,1280,980);paintLeaf(c,now,false)
      })
    }else{
@@ -1910,7 +1933,6 @@ const Move=(()=>{
      if(id<0||closeTime>=0||(animated&&t-openTime<510)){
        clip(0,178,1920,902)
        at(sheet,()=>{
-         c.translate(0,168*(1-open));c.rotate(.035*(1-open))
          put('stack',-50,-40,1280,980);put('aiLeaf',0,0,1180,900)
          for(let i=0;i<4;i++){
            const x=40+275*(i+.5),h=hovers['flow'+i]||0
@@ -2814,7 +2836,6 @@ const Move=(()=>{
      if(turn&&t-turn.t>=turn.span)turn=null
      const a=turn?sm((t-turn.t)/turn.span):1
      if(which<0&&!turn)at(sheet,()=>{
-       c.translate(0,158*(1-open));c.rotate(.03*(1-open))
        put('stack',-50,-40,1280,980);leaf(t)
      })
      else{
@@ -3299,7 +3320,8 @@ const Merch=(()=>{
      let shadow=c.createLinearGradient(0,0,1920,0)
      for(const j of ids){
        let a='rgba(13,19,33,'+cl(wells[j].dim*.57)+')',x=defs[j].x
-       let r=((k?196:162)-25*wells[j].dim)/View.sx
+       // Both rows have a 365-unit pitch. Leave at least 41 units for the fade.
+       const r=(162-25*wells[j].dim)/View.sx
        shadow.addColorStop((x-r)/1920,a);shadow.addColorStop((x+r)/1920,a)
      }
      c.fillStyle=shadow;c.fillRect(0,178+k*409,1920,409)
@@ -3387,7 +3409,7 @@ const Pocket=(()=>{
    const next=device||window.innerWidth<=window.innerHeight*1.10
    if(next!==live){
      document.body.classList.toggle('portrait',next);document.body.classList.toggle('device',device)
-     live=next;cacheCount=-1;touch=fall=held=null;home();sub=-1;scanBig=large=false;View.mobile()
+     live=next;cacheCount=-1;touch=fall=held=null;home(true);sub=-1;scanBig=large=false;View.mobile()
      if(live){cv.width=1920;cv.height=1080;area()}
    }
    return live
@@ -3402,11 +3424,11 @@ const Pocket=(()=>{
    box(342,22,24,12,cream,3);box(343,23,22,10,red,2);box(344,24,19,8,cream,1);box(367,26,1.8,4,cream,1)
    box(137,H-12,128,4,'#05070e',3)
  }
- function top(t){
+ function top(t,projectHeader=false){
   piece('base',0,95*10/9,1920,53*10/9,0,0,402,head)
   piece('base',0,0,1920,177*10/9,0,T,402,84)
   const y=T+35
-  if(mode==='shelf'){
+  if(mode==='shelf'&&!projectHeader){
     pic('logo',7,y-22,181,46)
     const h=82*images.button.height/images.button.width
     pic('button',197,y-h/2,82,h);spot(0,T,192,82,'lucky');spot(192,T,91,82,'call')
@@ -3450,16 +3472,22 @@ const Pocket=(()=>{
    if(!aisleImage){
      aisleImage=document.createElement('canvas');aisleImage.width=1920;aisleImage.height=819
    }
-   if(grabbing||cacheCount!==viewed.length){
+   if((grabbing||cacheCount!==viewed.length)&&!trip?.aisle){
      if(!grabbing){Merch.idle();Merch.settle()}
      Merch.frame(t,dt*.001)
-     if(grabbing)cacheCount=-1
+     if(grabbing){
+       cacheCount=-1
+       if(trip){
+         aisleImage.getContext('2d').drawImage(cv,0,178,1920,819,0,0,1920,819)
+         trip.aisle=true
+       }
+     }
      else{
        aisleImage.getContext('2d').drawImage(cv,0,178,1920,819,0,0,1920,819)
        cacheCount=viewed.length
      }
    }
-   if(grabbing)piece(cv,pos,178,402/z,819,0,head,402,819*z)
+   if(grabbing&&!trip?.aisle)piece(cv,pos,178,402/z,819,0,head,402,819*z)
    else piece(aisleImage,pos,0,402/z,819,0,head,402,819*z)
    const h=foot-edge
    desk(0,edge,402,h)
@@ -3469,11 +3497,12 @@ const Pocket=(()=>{
    stops.forEach((x,i)=>box(247+24*i,edge+13,i===col?20:9,9,i===col?red:'#c7bcc0',6))
    txt('→',364,edge+24,21,red);spot(0,edge,200,37,'left');spot(200,edge,202,37,'right')
    const aim=held&&held.y>edge-15,hz=h-35,y=edge+35+hz*.5
-   const lift=aim||fall?1.16:1
+   const age=trip?.age??0,hit=fall?impact(age):0
+   const lift=fall?1+.16*sm(age/180)-.06*hit:aim?1.16:1
    const bh=Math.min(204,hz*.95)*lift,bw=bh*.8
-   rot(aim?136:110,y,aim?3:-7)
+   rot(aim?136:110,y+6*hit,aim?3:-7+4*hit)
    if(aim){g.save();shadow(4);box(-bw/2-3,-bh/2-5,bw+6,bh+10,yellow,18);g.restore()}
-   pic('bucket',-bw/2,-bh/2,bw,bh)
+   pic(fall&&age>=285?'picked':'bucket',-bw/2,-bh/2,bw,bh)
    g.restore()
    const u=cl(hz/185,.69,1.09)
    rot(292,y-11*u,4+Math.sin(t*.0023)*(animated?1:0));g.scale(u,u)
@@ -3482,8 +3511,8 @@ const Pocket=(()=>{
    spots.pop();spot(0,edge+37,402,h-37,'help')
    if(grabbing){
      box(0,head,402,edge-head,'#0013316c')
-     const p=fall?sm((t-fall.t)/185):0
-     const x=fall?mix(fall.x,110,p):held.x,y=fall?mix(fall.y,yTarget(),p)-54*Math.sin(p*Math.PI):held.y-26
+     const p=fall?sm(age/285):0
+     const x=fall?mix(fall.x,110,p):held.x,y=fall?mix(fall.y,yTarget(),p)-54*Math.sin(p*Math.PI)+hit*8:held.y-26
      pack(grabbing.id,x,y,mix(136,88,p),mix(grabbing.a,-9,p))
    }
    function yTarget(){return edge+35+(foot-edge-35)/2}
@@ -3817,10 +3846,21 @@ const Pocket=(()=>{
  function take(id,x,y){
    if(id<0||id>=9)return
    pinned=-1;held=null;startCheckout(id,960)
-   fall={id,x,y,a:-7,t:time()}
+   fall={id,x,y,a:-7}
+   if(!animated){fall=null;view(id)}
  }
- function goHome(){
-   loading.hidden=true;home();held=fall=null;pinned=sub=-1;scanBig=large=false;from=null
+ function leave(){
+   const s=defs[item]
+   const x=(s.x-pos)*z
+   if(x<40||x>362)pos=target=cl(s.x-201/z,0,max)
+   fall={id:item,x:(s.pos[0]-pos)*z,y:head+(s.pos[1]-178)*z,a:s.pos[3]}
+   trip.cover=copyFrame(phone)
+   held=touch=from=null;pinned=-1;large=scanBig=false;mode='shelf'
+   Move.reset();Merch.idle()
+ }
+ function goHome(immediate=false){
+   if(!immediate&&animated&&mode==='project'&&!trip){home();return}
+   loading.hidden=true;home(true);held=fall=null;pinned=sub=-1;scanBig=large=false;from=null
    wakeButton('滑动浏览货架，长按试吃，点按或拖入购物篮。')
  }
  function open(j){
@@ -3836,7 +3876,12 @@ const Pocket=(()=>{
    const n=meta[item].tabs.length
    open((sub+d+n)%n)
  }
- function swap(j){startCheckout(j,960);view(j)}
+ function swap(j){
+   if(mode==='shelf'){take(j,201,head+145);return}
+   const prev=animated?copyFrame(phone):null
+   startCheckout(j,960);view(j)
+   if(trip){trip.previous=prev;from=null}
+ }
  function handle(key,p){
     if(!key)return
     const v=time()
@@ -3904,7 +3949,7 @@ const Pocket=(()=>{
    return p.y>=head&&p.y<edge&&j>=0&&j<9?j:-1
  }
  function down(e){
-   if(!live||!ready||block||!checkout.hidden||touch||fall)return
+   if(!live||!ready||block||trip||!checkout.hidden||touch||fall)return
    lesson=-1;e.preventDefault();phone.setPointerCapture?.(e.pointerId);Foley.wake()
    const p=pointOf(e),key=find(p)
    const id=mode==='shelf'&&!key?pickAt(p):-1
@@ -3970,7 +4015,7 @@ const Pocket=(()=>{
  phone.addEventListener('contextmenu',e=>e.preventDefault())
  phone.addEventListener('wheel',e=>{
    e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
-   if(mode==='shelf')target=cl(target+d*1.6,0,max)
+   if(mode==='shelf'&&!trip)target=cl(target+d*1.6,0,max)
    if(mode==='project'&&item===1&&sub>=0)toFlow=cl(toFlow+2*d,0,3120)
  },{passive:false})
  function key(e){
@@ -3997,13 +4042,42 @@ const Pocket=(()=>{
    }
    return true
  }
+
+ function phoneTrip(t,dt){
+   const ms=trip.age,opacity=sm((ms-300)/155)
+   if(!trip.cover&&opacity>0){
+     if(fall)item=fall.id
+     sub=-1;cover(t);top(t,true)
+     trip.cover=copyFrame(phone)
+   }
+   if(trip.previous)pic(trip.previous,0,0,402,H)
+   else if(opacity<1){row(t,dt);top(t)}
+   if(opacity>0){
+     g.save();g.globalAlpha=opacity;desk()
+     const frame=trip.cover,sy=frame.height/H
+     g.save();clip(0,head,402,foot-head)
+     placePaper(g,10,head+10,378,foot-head-11,H-head+30)
+     piece(frame,0,head*sy,frame.width,(foot-head)*sy,0,head,402,foot-head)
+     g.restore()
+     piece(frame,0,0,frame.width,head*sy,0,0,402,head)
+     piece(frame,0,foot*sy,frame.width,(H-foot)*sy,0,foot,402,H-foot)
+     g.restore()
+   }
+   if(!trip.back&&ms>=tripLength){
+     trip=null
+     if(fall){const id=fall.id;fall=null;view(id)}
+   }
+ }
  function render(t){
    const dt=cl(t-prevTime,0,55);prevTime=t;spots=[];pointer=null
    if(touch&&touch.id>=0&&!touch.behave&&t-touch.t>423){
       touch.behave='sample';pinned=touch.id;since=t;Foley.play('packet',.2,1.1)
    }
-   if(fall&&(!animated||t-fall.t>=190)){
-     const i=fall.id;fall=null;view(i)
+   if(trip){
+     phoneTrip(t,dt)
+     if(trip)return
+     // Restore the live hit regions on the very first settled frame.
+     spots=[]
    }
    Foley.setPanel(mode)
    if(mode==='shelf'){row(t,dt);tour(t)}
@@ -4015,7 +4089,7 @@ const Pocket=(()=>{
    if(t-toast<1750){box(45,foot-49,319,39,navy,20);txt(tip,205,foot-23,16,cream,300,'center')}
    status()
  }
- return {meta,teach,cancel:goHome,active:activePhone,render,key,test:()=>({pos,max,mode,item,sub,large,pinned,edge,head,foot,spots})}
+ return {meta,teach,leave,cancel:goHome,active:activePhone,render,key,test:()=>({pos,max,mode,item,sub,large,pinned,edge,head,foot,spots})}
 })()
 
 // The DM cover is independent of the films, tools and diagrams behind the price tags.
@@ -4120,10 +4194,47 @@ function checkRequest(now){
     if(failed)loading.onclick=()=>deferPage(j,resume)
  }
 }
-// One timed scan per project, independent of media readiness. The canvas
-// completes the basket motion behind the panel, including the cold-menu fallback.
+// Scan and motion have separate clocks, independent of network and decode time.
 const checkout=document.getElementById('checkout')
-const scanDuration=920
+const scanDuration=1800,tripLength=1040
+let trip=null
+function copyFrame(source){
+ const frame=document.createElement('canvas')
+ frame.width=source.width;frame.height=source.height
+ frame.getContext('2d').drawImage(source,0,0)
+ return frame
+}
+// Damped step response with zero initial velocity and a gentle, finite settle.
+function settleStep(t){
+ const u=cl(t)
+ return 1-Math.exp(-7.8*u)*(Math.cos(8.6*u)+7.8/8.6*Math.sin(8.6*u))*(1-sm((u-.75)/.25))
+}
+function impact(t){
+ const u=Math.max(0,t-285)
+ return Math.sin(.027*u)*Math.exp(-.009*u)*(1-sm((u-380)/200))
+}
+// One reusable backing for all nine DMs. The top sheet follows the ream.
+function placePaper(ctx,x,y,w,h,travel){
+ const ms=trip.age
+ const lift=settleStep((ms-390)/610),base=settleStep((ms-355)/610)
+ const gap=(base-lift)*travel
+ ctx.translate(x+w/2+(1-lift)*w*.036,y+h/2+(1-lift)*travel)
+ ctx.rotate((1-lift)*.057)
+ ctx.translate(-x-w/2,-y-h/2)
+ if(gap>0.2){
+   ctx.save()
+   for(let j=3;j>0;j--){
+     ctx.save()
+     ctx.translate(x+w/2,y+h/2-gap*j/3)
+     ctx.rotate((j===2?1:-1)*.015*j*cl(gap/25))
+     ctx.fillStyle=['','#fffdf3','#e6e1d5','#fff9eb'][j]
+     ctx.fillRect(-w/2,-h/2,w,h)
+     ctx.strokeStyle='#9d9386';ctx.lineWidth=w*.0015;ctx.strokeRect(-w/2,-h/2,w,h)
+     ctx.restore()
+   }
+   ctx.restore()
+ }
+}
 function cancelScan(){
  if(checkout.hidden)return
  checkout.getAnimations({subtree:true}).forEach(a=>a.cancel())
@@ -4158,18 +4269,27 @@ function scanProject(i){
  }
  checkout.querySelector('path').setAttribute('d',path)
  const scanStart=performance.now()
+ const card=checkout.querySelector('.print')
  checkout.hidden=false
  const line=checkout.querySelector('i')
  const sweep=line.animate([{transform:'translateX(0)'},{transform:'translateX(calc(100% - 4px))'}],
-   {delay:95,duration:670,easing:'cubic-bezier(.34,0,.66,1)',fill:'both'})
+   {delay:270,duration:1240,easing:'cubic-bezier(.32,0,.68,1)',fill:'both'})
  const fade=checkout.animate([{opacity:0},{opacity:1,offset:.09},
    {opacity:1,offset:.85},{opacity:0}],{duration:scanDuration,fill:'both'})
- sweep.startTime=fade.startTime=scanStart
+ const pop=card.animate([{transform:'translateY(18px) scale(.925)'},
+   {transform:'translateY(-2px) scale(1.012)',offset:.105},
+   {transform:'none',offset:.18},{transform:'none',offset:.87},
+   {transform:'translateY(12px) scale(.975)'}],{duration:scanDuration,fill:'both'})
+ pop.startTime=sweep.startTime=fade.startTime=scanStart
  fade.onfinish=()=>{if(fade.playState==='finished')cancelScan()}
 }
 function startCheckout(i,x){
  scanProject(i)
- Foley.drop(true,i,x,animated ? .44 : 0)
+ if(!animated){Foley.drop(true,i,x);return}
+ trip={back:false,start:null,age:0,i,x}
+ checkout.querySelector('i').getAnimations()[0].onfinish=()=>{
+   if(trip&&!trip.back&&!checkout.hidden)Foley.play('scan',.24,1.04,0,x)
+ }
 }
 
 let waitStart=0,lastProject=-1
@@ -4177,6 +4297,24 @@ function tick(now){
  if(ProjectDemo.active()){requestAnimationFrame(tick);return}
  // Freeze the canvas behind the scrim until the label has faded out.
  if(!checkout.hidden){requestAnimationFrame(tick);return}
+ // The first visible frame starts the trip. Scanning never consumes its time.
+ if(trip){
+   if(trip.start===null){
+     trip.start=trip.last=now
+     if(!trip.back){
+       born=now-cl(ts-born,0,190);ts=now
+       Foley.play('basket',.55,[2,5,6].includes(trip.i)?.90:1.07,.285,trip.x)
+     }
+   }
+   // A late decode or background tab must not skip the entire landing.
+   trip.start+=Math.max(0,now-trip.last-76)
+   trip.last=now
+   const u=cl((now-trip.start)/(trip.back?760:tripLength))
+   trip.age=tripLength*(trip.back?1-u:u)
+   if(trip.back&&u===1){
+     if(Pocket.active())Pocket.cancel(true);else home(true)
+   }
+ }
  checkRequest(now)
  if(mode==='slip'&&!ensure('paper')){
    if(!block){block=true;waitStart=now}
@@ -4197,24 +4335,30 @@ function tick(now){
  let dt=cl((now-last)*.001,0,.033);last=now
  let elapsed=(now-ts)/1000,b=(now-born)/1000
  if(mode==='slip'){showSlip(now,elapsed);requestAnimationFrame(tick);return}
- const flight=elapsed
- const picked=mode==='project',open=picked?1:mode==='drop'?(animated?sm((flight-.115)/.25):1):0
+ const flight=trip?.age??tripLength
+ const picked=mode==='project',open=picked?1:mode==='drop'?sm((flight-260)/220):0
  if(mode==='staff'&&backdrop&&elapsed>.18){staffFrame(now,elapsed);requestAnimationFrame(tick);return}
- if(!picked){
-  Merch.frame(now,dt);Merch.stamp(now)
+ if(!picked&&open<1){
+  if(trip?.shelf)c.drawImage(trip.shelf,0,0,1920,1080)
+  else{
+    Merch.frame(now,dt);Merch.stamp(now)
+    if(trip)trip.shelf=copyFrame(cv)
+  }
  }
  if(item>=0){
   let s=defs[item],drag=mode==='drag',ret=mode==='return',drop=mode==='drop',target=inside(),entry=animated?out(b/.19):1
   let dim=ret?1-sm(elapsed/.28):entry,shrink=ret?sm(elapsed/.32):0
-  let x=mix(bx+(bx>960?1:-1)*760*(1-entry+shrink),346,open),y=mix(by,628,open)
-  let vib=drop&&animated&&flight>0?Math.sin(flight*24)*Math.exp(-6*flight):0
-  let z=mix(.706+(drag&&target?.054:0),1,open)-vib*.055
-  if(!picked){c.fillStyle='rgba(12,18,31,'+dim*.54+')';c.fillRect(0,0,1920,1080)}
+  if(drop&&trip?.back){entry=out(flight/200);dim=entry}
+  const slide=drop?settleStep((flight-265)/660):open
+  let x=mix(bx+(bx>960?1:-1)*760*(1-entry+shrink),346,slide),y=mix(by,628,slide)
+  let vib=drop&&animated?impact(flight):0
+  let z=mix(.706+(drag&&target?.054:0),1,slide)-vib*.055
+  if(!picked&&open<1){c.fillStyle='rgba(12,18,31,'+dim*.54+')';c.fillRect(0,0,1920,1080)}
   if(open>0){if(hasFront(item))Move.page(now,open);else Move.indexPage(open)}
   View.at(x,y,()=>{
   if(drag&&target){c.save();c.fillStyle='#ffde21';c.beginPath();c.roundRect(x-235,y-317,470,610,60);c.fill();c.restore()}
-  let rot=mix(bx>960?3:-3,-3,open)
-  draw((drop&&flight>0)||picked?'picked':'bucket',x,y+vib*22,720*z,900*z,rot)
+  let rot=mix(bx>960?3:-3,-3,slide)+vib*4
+  draw((drop&&flight>=285)||picked?'picked':'bucket',x,y+vib*22,720*z,900*z,rot)
   })
   if(drag)badge(target?'Release':'Drop to open',x,y+335/View.sy,target?'#ffdf17':'#fffdf5')
   if(drag){
@@ -4230,12 +4374,22 @@ function tick(now){
    View.held(item,blend(lastPose,View.pose(item,s.pos),out(elapsed/.29)));if(elapsed>.31)home()
   }else{
    let dst=[x,y+vib*19,s.fh*z,-10+vib*6]
-   View.held(item,picked?dst:blend(lastPose,dst,animated?out(flight/.165):1))
-   if(drop&&(!animated||flight>.365)){mode='project';recordView(item,now);Move.reset();Move.announce()}
+   if(drop){
+     const q=cl(flight/285),arc=4*q*(1-q)
+     const moving=blend(lastPose,dst,sm(q))
+     moving[1]-=arc*114/View.sy;moving[3]+=arc*9
+     View.held(item,moving)
+   }else View.held(item,dst)
+   if(drop&&!trip?.back&&flight>=tripLength){trip=null;mode='project';recordView(item,now);Move.reset();Move.announce()}
   }
  }
  if(picked)Move.overlay(now)
  if(open>0){c.save();c.globalAlpha=open;Merch.stamp(now);c.restore()}
+ if(trip?.back&&trip.previous){
+   const a=sm((flight-822)/218)
+   if(a>0){c.save();c.globalAlpha=a;c.drawImage(trip.previous,0,0,1920,1080);c.restore()}
+   else trip.previous=null
+ }
  if(mode==='staff'){staffFrame(now,elapsed);requestAnimationFrame(tick);return}
  let glove=pointer&&mode==='shelf'&&hot>=0
  cv.style.cursor=mode==='drag'||glove?'none':(Merch.controls()||viewed.length&&onPaper()||mode==='shelf'&&isStaff()||picked&&pointer&&(pointer.y<178||item===0&&Move.hover()))?'pointer':'default'
