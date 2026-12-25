@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="canonical" href="https://ninawoo8833-create.github.io/SYW/">
 <link rel="preload" href="assets/mart/browse/door.webp" as="image">
-<script>let firstShelf=fetch('assets/mart/browse/shelf.bin',{priority:'high'}).catch(()=>null)</script>
+<script>let firstShelf=fetch('assets/mart/browse/shelf-id.bin',{priority:'high'}).catch(()=>null)</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#170e13;display:grid;place-items:center;min-height:100dvh}canvas{width:min(100vw,177.77778dvh);height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}canvas:focus{outline:none}#tip{font:18px Arial;color:#faf7e8;position:absolute;pointer-events:none}
 #preview{position:relative;line-height:0}
@@ -46,13 +46,42 @@ body.device #preview{width:min(100vw,45.995dvh);height:min(217.413vw,100dvh);bor
 body.device #preview #sfx{bottom:3.8%}
 
 #tip{white-space:nowrap;background:#fffdf1;border-top:3px solid #e6151e;border-bottom:3px solid #e6151e;color:#151d38;padding:13px 19px;font:bold 15px Helvetica,Arial,sans-serif;box-shadow:0 0 0 4px #fffdf1,1px 5px 12px #0006;transform:translate(-50%,-50%) rotate(-3deg)}
- #tip[hidden]{display:none}#entrance{position:fixed;inset:0;z-index:5;overflow:hidden;isolation:isolate;touch-action:none;pointer-events:auto}
-#entrance .door{position:absolute;top:0;bottom:0;width:calc(50% + 1px);background:#ae0510 url("assets/mart/browse/door.webp") no-repeat left center;background-size:100% 100%;box-shadow:0 0 26px #0008}
+ #tip[hidden]{display:none}
+#entrance{position:fixed;inset:0;z-index:5;overflow:hidden;isolation:isolate;touch-action:none;pointer-events:auto}
+#entrance .door{
+ --tile:min(2.55vh,3.8vw);--tile:min(2.55dvh,3.8vw);
+ --trim:calc(.56 * var(--tile));--screw:calc(.88 * var(--tile));
+ position:absolute;inset-block:0;width:calc(50% + 1px);overflow:hidden;
+ background:#bd0809;box-shadow:0 0 26px #0008
+}
+/* Only the plain lacquer inside the baked artwork is used as a texture. */
+#entrance .door::before{
+ content:"";position:absolute;inset:-14% -6% -14% min(-3.5%, -3.2dvh);
+ background:url('assets/mart/browse/door.webp') no-repeat left 87% / cover
+}
+#entrance .door::after{
+ content:"";position:absolute;inset:0 auto 0 0;width:var(--trim);
+ background:linear-gradient(90deg,#39393d,#b5b3b2 11%,white 24%,#c5c5c9 37%,#67636b 62%,#e6e6e6 90%,#494249);
+ box-shadow:2px 0 5px #41000b59
+}
+#entrance .rail{
+ position:absolute;inset-inline:var(--trim) 0;top:calc(1.9 * var(--tile));
+ height:calc(2 * var(--tile));background:conic-gradient(#fffdf2 25%,transparent 0 50%,#fffdf2 0 75%,transparent 0)
+  0 0 / calc(2 * var(--tile)) calc(2 * var(--tile)) repeat-x
+}
+#entrance .rail:last-child{top:auto;bottom:calc(1.9 * var(--tile))}
+#entrance .rail::before,#entrance .rail::after{
+ content:"";position:absolute;top:calc(-1.54 * var(--tile));width:var(--screw);height:var(--screw);border-radius:50%;
+ background:#aba5a2 url('assets/mart/browse/door.webp') no-repeat 2.21% .8% / 1745% 5400%;
+ box-shadow:0 1px 1px #fff7,0 -1px 2px #440109db,inset 0 0 0 1px #30081247
+}
+#entrance .rail::before{left:calc(.46 * var(--tile));transform:rotate(-24deg)}
+#entrance .rail::after{right:calc(.58 * var(--tile));transform:rotate(33deg)}
+#entrance .rail:last-child::before,#entrance .rail:last-child::after{top:calc(2.66 * var(--tile))}
 #entrance .left{right:50%;transform:scaleX(-1)}
 #entrance .right{left:50%}
 #entrance canvas{position:absolute;top:50%;left:50%;width:min(68vw,117vh);height:auto;transform:translate(-50%,-50%) rotate(-4deg);pointer-events:none}
 @media(max-aspect-ratio: 11/10){
- #entrance .door{background-size:max(100%,78dvh) 100%}
  #entrance canvas{width:100vw}
 }
 #tip{z-index:6;position:fixed;margin:0}
@@ -68,7 +97,7 @@ body.device #preview #sfx{bottom:3.8%}
 </button>
 </div>
 <div id="entrance" role="progressbar" aria-label="Opening SYW MART" aria-valuemin="0" aria-valuemax="100">
- <div class="door left"></div><div class="door right"></div>
+ <div class="door left"><i class="rail"></i><i class="rail"></i></div><div class="door right"><i class="rail"></i><i class="rail"></i></div>
  <canvas id="scanTag" width="1950" height="1260" aria-hidden="true"></canvas>
 </div>
 <script>
@@ -185,7 +214,7 @@ function screw(x,y,r,theta=0){
 </script>
 <script>
 'use strict'
-const bank={"layout":[{"label":"MoveShot","year":"2026","margin":0.07894736842105263,"r":0.680921052631579,"fh":483,"hover":[230,329.105,319.78999999999996,-5],"x":230,"y":501,"pos":[230,370,268,0]},{"year":"2026","label":"AI Workflow Study","pos":[547,386.5,241,0],"hover":[570.04,337.81,284.38,-7],"fh":443.5627306273063,"r":0.8589540412044374,"margin":0.14263074484944532,"x":595,"y":501},{"year":"2026","label":"Generative Media Pipelines","pos":[888,410,188,0],"hover":[922.56,366.08000000000004,221.83999999999997,6],"fh":421.2513661202186,"r":0.9044481054365733,"margin":0.14827018121911037,"x":960,"y":501},{"year":"2025","label":"Dynamic Video Automation","pos":[1325,389.5,231,0],"hover":[1325,341.71000000000004,272.58,5],"fh":444,"r":0.4669887278582931,"margin":0.14492753623188406,"x":1325,"y":501},{"year":"2024","label":"Video Automation","pos":[1690,375.5,263,0],"hover":[1690,324.83000000000004,310.34,-4],"fh":432.07608695652175,"r":0.8817891373801917,"margin":0.14376996805111822,"x":1690,"y":501},{"year":"2024","label":"Visual Presets","pos":[312,821.5,183,0],"hover":[272.64,783.86,212.27999999999997,5],"fh":406.2704081632653,"r":0.937799043062201,"margin":0.07177033492822966,"x":230,"y":909},{"year":"2023–24","label":"Redmi Note Launches","pos":[595,769,284,0],"hover":[595,723.28,329.44,7],"fh":444,"r":0.31629392971246006,"margin":0.14376996805111822,"x":595,"y":909},{"year":"2026","label":"Tools & Prototypes","pos":[960,719.22,135,0],"hover":[960,677.17,159.3,3],"fh":428.09778597785976,"r":0.8899835796387521,"margin":0.1477832512315271,"x":960,"y":909},{"year":"3 TREATS","label":"Pick & Mix","pos":[1325,792,244,0],"hover":[1325,744,279,-5],"fh":390,"r":1.27,"margin":0.055,"x":1325,"y":909}],"counterBG":["paper",0,109566,"image/jpeg"],"brandSlip":["paper",109566,29486,"image/webp"],"button":["shelf",0,21168,"image/webp"],"poster":["shelf",21168,30182,"image/webp"],"base":["shelf",51350,409930,"image/webp"],"p0":["shelf",461280,104596,"image/webp"],"viewed0":["shelf",565876,7476,"image/webp"],"label0":["shelf",573352,7096,"image/webp"],"p1":["shelf",580448,117964,"image/webp"],"viewed1":["shelf",698412,9082,"image/webp"],"label1":["shelf",707494,8926,"image/webp"],"p2":["shelf",716420,99722,"image/webp"],"viewed2":["shelf",816142,9886,"image/webp"],"label2":["shelf",826028,9762,"image/webp"],"p3":["shelf",835790,72052,"image/webp"],"viewed3":["shelf",907842,9520,"image/webp"],"label3":["shelf",917362,9304,"image/webp"],"p4":["shelf",926666,109394,"image/webp"],"viewed4":["shelf",1036060,8918,"image/webp"],"label4":["shelf",1044978,8524,"image/webp"],"p5":["shelf",1053502,168500,"image/webp"],"viewed5":["shelf",1222002,8368,"image/webp"],"label5":["shelf",1230370,8080,"image/webp"],"p6":["shelf",1238450,39694,"image/webp"],"viewed6":["shelf",1278144,9502,"image/webp"],"label6":["shelf",1287646,9318,"image/webp"],"p7":["shelf",1296964,116700,"image/webp"],"viewed7":["shelf",1413664,9120,"image/webp"],"label7":["shelf",1422784,9034,"image/webp"],"a":["shelf",1431818,10154,"image/webp"],"b":["shelf",1441972,25502,"image/webp"],"bucket":["shelf",1467474,95648,"image/webp"],"picked":["shelf",1563122,195810,"image/webp"],"glove":["shelf",1758932,4180,"image/webp"],"grab":["shelf",1763112,4450,"image/webp"],"fascia":["binder",0,96434,"image/webp"],"card1":["coupons",0,46138,"image/webp"],"card2":["coupons",46138,52152,"image/webp"],"card3":["coupons",98290,54092,"image/webp"],"card4":["coupons",152382,44954,"image/webp"],"card5":["coupons",197336,20724,"image/webp"],"insert":["paper",139052,180262,"image/webp"],"sleeve":["paper",319314,165934,"image/webp"],"film":["paper",485248,155582,"image/webp"],"strap":["paper",640830,197680,"image/webp"],"logo":["shelf",1767562,102478,"image/webp"],"ribbon0":["shelf",1870040,15480,"image/webp"],"ribbon1":["shelf",1885520,9538,"image/webp"],"ribbon2":["shelf",1895058,11590,"image/webp"],"smile":["shelf",1906648,4376,"image/webp"],"price0":["shelf",1911024,6334,"image/webp"],"price1":["shelf",1917358,7812,"image/webp"],"price2":["shelf",1925170,8682,"image/webp"],"price3":["shelf",1933852,8358,"image/webp"],"price4":["shelf",1942210,7734,"image/webp"],"price5":["shelf",1949944,7188,"image/webp"],"price6":["shelf",1957132,8336,"image/webp"],"price7":["shelf",1965468,7940,"image/webp"],"trial":["coupons",218060,102510,"image/webp"],"pick":["coupons",320570,98548,"image/webp"],"movieStrip":["coupons",419118,116294,"image/webp"],"sample3":["coupons",535412,36850,"image/webp"],"sample4":["coupons",572262,27016,"image/webp"],"p8":["shelf",1973408,130296,"image/webp"],"price8":["shelf",2103704,7092,"image/webp"],"label8":["shelf",2110796,7632,"image/webp"],"viewed8":["shelf",2118428,8222,"image/webp"],"dance":["coupons",599278,289330,"image/webp"],"takes":["studies",0,1891330,"image/webp"],"future":["shelf",2126650,60616,"image/webp"],"press_berry":["item0",0,16422,"image/webp"],"press_cta":["binder",96434,5376,"image/webp"],"press_desk":["shelf",2187266,94842,"image/webp"],"press_frame":["binder",101810,12752,"image/webp"],"press_hardware":["binder",114562,34820,"image/webp"],"press_leaf":["item0",16422,306434,"image/webp"],"press_leafBack":["binder",149382,32534,"image/webp"],"press_page0":["item0",322856,43734,"image/webp"],"press_page1":["item0",366590,52960,"image/webp"],"press_page2":["item0",419550,53260,"image/webp"],"press_page3":["item0",472810,52814,"image/webp"],"press_page4":["item0",525624,48692,"image/webp"],"press_pin":["item0",574316,1800,"image/webp"],"press_return0":["item0",576116,29250,"image/webp"],"press_return1":["item0",605366,27528,"image/webp"],"press_return2":["item0",632894,28342,"image/webp"],"press_stack":["binder",181916,31568,"image/webp"],"press_tag00":["item0",661236,14962,"image/webp"],"press_tag01":["item0",676198,16536,"image/webp"],"press_tag10":["item0",692734,15278,"image/webp"],"press_tag11":["item0",708012,17360,"image/webp"],"press_tag20":["item0",725372,15362,"image/webp"],"press_tag21":["item0",740734,17162,"image/webp"],"press_tagback":["item0",757896,10678,"image/webp"],"press_ticket0":["item0",768574,7588,"image/webp"],"press_ticket1":["item0",776162,7698,"image/webp"],"press_ticket2":["item0",783860,5742,"image/webp"],"press_ticket3":["item0",789602,7558,"image/webp"],"press_aiLeaf":["flow",0,381394,"image/webp"],"press_binder":["flow",381394,99214,"image/webp"],"press_flowName0":["flow",480608,43324,"image/webp"],"press_flowName1":["flow",523932,37328,"image/webp"],"press_flowName2":["flow",561260,53164,"image/webp"],"press_flowName3":["flow",614424,47166,"image/webp"],"press_intent0":["flow",661590,38492,"image/webp"],"press_intent1":["flow",700082,36202,"image/webp"],"press_intent2":["flow",736284,39206,"image/webp"],"press_intent3":["flow",775490,36562,"image/webp"],"press_lane0":["flow",812052,22292,"image/webp"],"press_lane1":["flow",834344,18438,"image/webp"],"press_lane2":["flow",852782,17392,"image/webp"],"press_node000":["flow",870174,25160,"image/webp"],"press_node001":["flow",895334,24576,"image/webp"],"press_node010":["flow",919910,23326,"image/webp"],"press_node011":["flow",943236,23978,"image/webp"],"press_node012":["flow",967214,24142,"image/webp"],"press_node020":["flow",991356,21794,"image/webp"],"press_node021":["flow",1013150,19780,"image/webp"],"press_node022":["flow",1032930,24880,"image/webp"],"press_node023":["flow",1057810,19948,"image/webp"],"press_node100":["flow",1077758,24820,"image/webp"],"press_node101":["flow",1102578,24232,"image/webp"],"press_node110":["flow",1126810,23160,"image/webp"],"press_node111":["flow",1149970,26236,"image/webp"],"press_node112":["flow",1176206,22922,"image/webp"],"press_node120":["flow",1199128,21642,"image/webp"],"press_node121":["flow",1220770,21776,"image/webp"],"press_node122":["flow",1242546,24430,"image/webp"],"press_node123":["flow",1266976,20200,"image/webp"],"press_node200":["flow",1287176,26914,"image/webp"],"press_node201":["flow",1314090,23554,"image/webp"],"press_node210":["flow",1337644,22634,"image/webp"],"press_node211":["flow",1360278,28154,"image/webp"],"press_node212":["flow",1388432,24200,"image/webp"],"press_node220":["flow",1412632,20846,"image/webp"],"press_node221":["flow",1433478,20638,"image/webp"],"press_node222":["flow",1454116,24242,"image/webp"],"press_node223":["flow",1478358,22038,"image/webp"],"press_node300":["flow",1500396,23766,"image/webp"],"press_node301":["flow",1524162,21928,"image/webp"],"press_node310":["flow",1546090,22878,"image/webp"],"press_node311":["flow",1568968,24438,"image/webp"],"press_node312":["flow",1593406,25994,"image/webp"],"press_node320":["flow",1619400,22222,"image/webp"],"press_node321":["flow",1641622,20536,"image/webp"],"press_node322":["flow",1662158,23270,"image/webp"],"press_node323":["flow",1685428,23344,"image/webp"],"press_price0":["flow",1708772,5294,"image/webp"],"press_price1":["flow",1714066,5028,"image/webp"],"press_price2":["flow",1719094,7930,"image/webp"],"press_price3":["flow",1727024,5708,"image/webp"],"press_result0":["flow",1732732,100008,"image/webp"],"press_result1":["flow",1832740,99504,"image/webp"],"press_result2":["flow",1932244,100592,"image/webp"],"press_result3":["flow",2032836,100834,"image/webp"],"press_sell0":["flow",2133670,105214,"image/webp"],"press_sell1":["flow",2238884,83788,"image/webp"],"press_sell2":["flow",2322672,97284,"image/webp"],"press_sell3":["flow",2419956,98308,"image/webp"],"press_thumb0":["flow",2518264,195020,"image/webp"],"press_thumb1":["flow",2713284,157594,"image/webp"],"press_thumb2":["flow",2870878,225136,"image/webp"],"press_thumb3":["flow",3096014,154004,"image/webp"],"press_clip0":["item7",0,168858,"image/webp"],"press_clip1":["item7",168858,167606,"image/webp"],"press_clip2":["item7",336464,160346,"image/webp"],"press_entry6":["item6",0,362982,"image/webp"],"sample7":["coupons",888608,16176,"image/webp"],"press_entry7":["item7",496810,221194,"image/webp"],"samplen1201":["coupons",904784,23556,"image/webp"],"press_n1201":["item6",362982,239204,"image/webp"],"press_n1202":["item6",602186,138906,"image/webp"],"press_n1203":["item6",741092,65362,"image/webp"],"press_n1204":["item6",806454,107356,"image/webp"],"press_n1205":["item6",913810,84900,"image/webp"],"press_n1206":["item6",998710,92142,"image/webp"],"press_n1207":["item6",1090852,68040,"image/webp"],"samplen1208":["coupons",928340,14576,"image/webp"],"press_n1208":["item6",1158892,64118,"image/webp"],"press_n1209":["item6",1223010,61922,"image/webp"],"press_n1210":["item6",1284932,53996,"image/webp"],"press_n1211":["item6",1338928,136720,"image/webp"],"press_n1301":["item6",1475648,97712,"image/webp"],"press_n1302":["item6",1573360,94710,"image/webp"],"press_n1303":["item6",1668070,91496,"image/webp"],"press_n1304":["item6",1759566,100954,"image/webp"],"press_n1305":["item6",1860520,47002,"image/webp"],"samplen1306":["coupons",942916,10698,"image/webp"],"press_n1306":["item6",1907522,46490,"image/webp"],"press_n1307":["item6",1954012,75366,"image/webp"],"press_n1308":["item6",2029378,64144,"image/webp"],"samplen1309":["coupons",953614,8430,"image/webp"],"press_n1309":["item6",2093522,43688,"image/webp"],"press_n1310":["item6",2137210,71222,"image/webp"],"press_n1311":["item6",2208432,108754,"image/webp"],"press_panel6":["item6",2317186,12196,"image/webp"],"press_ref1":["item8",0,43050,"image/webp"],"press_ref3":["item8",43050,112410,"image/webp"],"press_ref4":["item8",155460,250099,"image/jpeg"],"press_tile0":["item7",718004,9584,"image/webp"],"press_tile1":["item7",727588,9486,"image/webp"],"press_tile2":["item7",737074,10368,"image/webp"],"press_tile3":["item7",747442,9158,"image/webp"],"press_tile4":["item7",756600,11444,"image/webp"],"press_tile5":["item7",768044,10360,"image/webp"],"press_tool0":["item8",405559,89736,"image/webp"],"press_tool1":["item8",495295,85704,"image/webp"],"press_tool2":["item7",778404,81068,"image/webp"],"press_tool3":["item7",859472,76656,"image/webp"],"press_entry2":["item2",0,305932,"image/webp"],"press_panel2":["item2",305932,16034,"image/webp"],"press_entry3":["item3",0,284006,"image/webp"],"press_panel3":["item3",284006,15970,"image/webp"],"press_entry4":["item4",0,301848,"image/webp"],"press_panel4":["item4",301848,14376,"image/webp"],"press_entry5":["item5",0,274510,"image/webp"],"press_panel5":["item5",274510,13766,"image/webp"],"sample8":["coupons",962044,31822,"image/webp"],"press_entry8":["item8",580999,295204,"image/webp"],"press_panel8":["item8",876203,15154,"image/webp"]};
+const bank={"layout":[{"label":"MoveShot","year":"2026","margin":0.07894736842105263,"r":0.680921052631579,"fh":483,"hover":[230,329.105,319.78999999999996,-5],"x":230,"y":501,"pos":[230,370,268,0]},{"year":"2026","label":"AI Workflow Study","pos":[547,386.5,241,0],"hover":[570.04,337.81,284.38,-7],"fh":443.5627306273063,"r":0.8589540412044374,"margin":0.14263074484944532,"x":595,"y":501},{"year":"2026","label":"Generative Media Pipelines","pos":[888,410,188,0],"hover":[922.56,366.08000000000004,221.83999999999997,6],"fh":421.2513661202186,"r":0.9044481054365733,"margin":0.14827018121911037,"x":960,"y":501},{"year":"2025","label":"Dynamic Video Automation","pos":[1325,389.5,231,0],"hover":[1325,341.71000000000004,272.58,5],"fh":444,"r":0.4669887278582931,"margin":0.14492753623188406,"x":1325,"y":501},{"year":"2024","label":"Video Automation","pos":[1690,375.5,263,0],"hover":[1690,324.83000000000004,310.34,-4],"fh":432.07608695652175,"r":0.8817891373801917,"margin":0.14376996805111822,"x":1690,"y":501},{"year":"2024","label":"Visual Presets","pos":[312,821.5,183,0],"hover":[272.64,783.86,212.27999999999997,5],"fh":406.2704081632653,"r":0.937799043062201,"margin":0.07177033492822966,"x":230,"y":909},{"year":"2023–24","label":"Redmi Note Launches","pos":[595,769,284,0],"hover":[595,723.28,329.44,7],"fh":444,"r":0.31629392971246006,"margin":0.14376996805111822,"x":595,"y":909},{"year":"2026","label":"Tools & Prototypes","pos":[960,719.22,135,0],"hover":[960,677.17,159.3,3],"fh":428.09778597785976,"r":0.8899835796387521,"margin":0.1477832512315271,"x":960,"y":909},{"year":"3 TREATS","label":"Pick & Mix","pos":[1325,792,244,0],"hover":[1325,744,279,-5],"fh":390,"r":1.27,"margin":0.055,"x":1325,"y":909}],"counterBG":["paper",0,109566,"image/jpeg"],"brandSlip":["paper",109566,29486,"image/webp"],"button":["shelf",0,21168,"image/webp"],"poster":["shelf",21168,30182,"image/webp"],"base":["shelf",51350,409930,"image/webp"],"p0":["shelf",461280,104596,"image/webp"],"viewed0":["shelf",565876,7476,"image/webp"],"label0":["shelf",573352,7096,"image/webp"],"p1":["shelf",580448,117964,"image/webp"],"viewed1":["shelf",698412,9082,"image/webp"],"label1":["shelf",707494,8926,"image/webp"],"p2":["shelf",716420,99722,"image/webp"],"viewed2":["shelf",816142,9886,"image/webp"],"label2":["shelf",826028,9762,"image/webp"],"p3":["shelf",835790,72052,"image/webp"],"viewed3":["shelf",907842,9520,"image/webp"],"label3":["shelf",917362,9304,"image/webp"],"p4":["shelf",926666,109394,"image/webp"],"viewed4":["shelf",1036060,8918,"image/webp"],"label4":["shelf",1044978,8524,"image/webp"],"p5":["shelf",1053502,168500,"image/webp"],"viewed5":["shelf",1222002,8368,"image/webp"],"label5":["shelf",1230370,8080,"image/webp"],"p6":["shelf",1238450,39694,"image/webp"],"viewed6":["shelf",1278144,9502,"image/webp"],"label6":["shelf",1287646,9318,"image/webp"],"p7":["shelf",1296964,116700,"image/webp"],"viewed7":["shelf",1413664,9120,"image/webp"],"label7":["shelf",1422784,9034,"image/webp"],"a":["shelf",1431818,10154,"image/webp"],"b":["shelf",1441972,25502,"image/webp"],"bucket":["shelf",1467474,95648,"image/webp"],"picked":["shelf",1563122,195810,"image/webp"],"glove":["shelf",1758932,4180,"image/webp"],"grab":["shelf",1763112,4450,"image/webp"],"fascia":["binder",0,96434,"image/webp"],"card1":["coupons",0,46138,"image/webp"],"card2":["coupons",46138,52152,"image/webp"],"card3":["coupons",98290,54092,"image/webp"],"card4":["coupons",152382,44954,"image/webp"],"card5":["coupons",197336,20724,"image/webp"],"insert":["paper",139052,180262,"image/webp"],"sleeve":["paper",319314,165934,"image/webp"],"film":["paper",485248,155582,"image/webp"],"strap":["paper",640830,197680,"image/webp"],"logo":["shelf",1767562,102478,"image/webp"],"ribbon0":["shelf",1870040,15480,"image/webp"],"ribbon1":["shelf",1885520,9538,"image/webp"],"ribbon2":["shelf",1895058,11590,"image/webp"],"smile":["shelf",1906648,4376,"image/webp"],"price0":["shelf",1911024,6334,"image/webp"],"price1":["shelf",1917358,7812,"image/webp"],"price2":["shelf",1925170,8682,"image/webp"],"price3":["shelf",1933852,8358,"image/webp"],"price4":["shelf",1942210,7734,"image/webp"],"price5":["shelf",1949944,7188,"image/webp"],"price6":["shelf",1957132,8336,"image/webp"],"price7":["shelf",1965468,7940,"image/webp"],"trial":["coupons",218060,102510,"image/webp"],"pick":["coupons",320570,98548,"image/webp"],"movieStrip":["coupons",419118,116294,"image/webp"],"sample3":["coupons",535412,36850,"image/webp"],"sample4":["coupons",572262,27016,"image/webp"],"p8":["shelf",1973408,130296,"image/webp"],"price8":["shelf",2103704,7092,"image/webp"],"label8":["shelf",2110796,7632,"image/webp"],"viewed8":["shelf",2118428,8222,"image/webp"],"dance":["coupons",599278,289330,"image/webp"],"takes":["studies",0,1891330,"image/webp"],"future":["shelf",2126650,60616,"image/webp"],"press_berry":["motion",0,16422,"image/webp"],"press_cta":["binder",96434,5376,"image/webp"],"press_desk":["shelf",2187266,94842,"image/webp"],"press_frame":["binder",101810,12752,"image/webp"],"press_hardware":["binder",114562,34820,"image/webp"],"press_leaf":["dm0",0,306434,"image/webp"],"press_leafBack":["binder",149382,32534,"image/webp"],"press_page0":["motion",16422,43734,"image/webp"],"press_page1":["motion",60156,52960,"image/webp"],"press_page2":["motion",113116,53260,"image/webp"],"press_page3":["motion",166376,52814,"image/webp"],"press_page4":["motion",219190,48692,"image/webp"],"press_pin":["motion",267882,1800,"image/webp"],"press_return0":["motion",269682,29250,"image/webp"],"press_return1":["motion",298932,27528,"image/webp"],"press_return2":["motion",326460,28342,"image/webp"],"press_stack":["binder",181916,31568,"image/webp"],"press_tag00":["motion",354802,14962,"image/webp"],"press_tag01":["motion",369764,16536,"image/webp"],"press_tag10":["motion",386300,15278,"image/webp"],"press_tag11":["motion",401578,17360,"image/webp"],"press_tag20":["motion",418938,15362,"image/webp"],"press_tag21":["motion",434300,17162,"image/webp"],"press_tagback":["motion",451462,10678,"image/webp"],"press_ticket0":["dm0",306434,7588,"image/webp"],"press_ticket1":["dm0",314022,7698,"image/webp"],"press_ticket2":["dm0",321720,5742,"image/webp"],"press_ticket3":["dm0",327462,7558,"image/webp"],"press_aiLeaf":["dm1",0,381394,"image/webp"],"press_binder":["rails",0,99214,"image/webp"],"press_flowName0":["flow0",0,43324,"image/webp"],"press_flowName1":["flow1",0,37328,"image/webp"],"press_flowName2":["flow2",0,53164,"image/webp"],"press_flowName3":["flow3",0,47166,"image/webp"],"press_intent0":["flow0",43324,38492,"image/webp"],"press_intent1":["flow1",37328,36202,"image/webp"],"press_intent2":["flow2",53164,39206,"image/webp"],"press_intent3":["flow3",47166,36562,"image/webp"],"press_lane0":["rails",99214,22292,"image/webp"],"press_lane1":["rails",121506,18438,"image/webp"],"press_lane2":["rails",139944,17392,"image/webp"],"press_node000":["flow0",81816,25160,"image/webp"],"press_node001":["flow0",106976,24576,"image/webp"],"press_node010":["flow0",131552,23326,"image/webp"],"press_node011":["flow0",154878,23978,"image/webp"],"press_node012":["flow0",178856,24142,"image/webp"],"press_node020":["flow0",202998,21794,"image/webp"],"press_node021":["flow0",224792,19780,"image/webp"],"press_node022":["flow0",244572,24880,"image/webp"],"press_node023":["flow0",269452,19948,"image/webp"],"press_node100":["flow1",73530,24820,"image/webp"],"press_node101":["flow1",98350,24232,"image/webp"],"press_node110":["flow1",122582,23160,"image/webp"],"press_node111":["flow1",145742,26236,"image/webp"],"press_node112":["flow1",171978,22922,"image/webp"],"press_node120":["flow1",194900,21642,"image/webp"],"press_node121":["flow1",216542,21776,"image/webp"],"press_node122":["flow1",238318,24430,"image/webp"],"press_node123":["flow1",262748,20200,"image/webp"],"press_node200":["flow2",92370,26914,"image/webp"],"press_node201":["flow2",119284,23554,"image/webp"],"press_node210":["flow2",142838,22634,"image/webp"],"press_node211":["flow2",165472,28154,"image/webp"],"press_node212":["flow2",193626,24200,"image/webp"],"press_node220":["flow2",217826,20846,"image/webp"],"press_node221":["flow2",238672,20638,"image/webp"],"press_node222":["flow2",259310,24242,"image/webp"],"press_node223":["flow2",283552,22038,"image/webp"],"press_node300":["flow3",83728,23766,"image/webp"],"press_node301":["flow3",107494,21928,"image/webp"],"press_node310":["flow3",129422,22878,"image/webp"],"press_node311":["flow3",152300,24438,"image/webp"],"press_node312":["flow3",176738,25994,"image/webp"],"press_node320":["flow3",202732,22222,"image/webp"],"press_node321":["flow3",224954,20536,"image/webp"],"press_node322":["flow3",245490,23270,"image/webp"],"press_node323":["flow3",268760,23344,"image/webp"],"press_price0":["dm1",381394,5294,"image/webp"],"press_price1":["dm1",386688,5028,"image/webp"],"press_price2":["dm1",391716,7930,"image/webp"],"press_price3":["dm1",399646,5708,"image/webp"],"press_result0":["flow0",289400,100008,"image/webp"],"press_result1":["flow1",282948,99504,"image/webp"],"press_result2":["flow2",305590,100592,"image/webp"],"press_result3":["flow3",292104,100834,"image/webp"],"press_sell0":["flow0",389408,105214,"image/webp"],"press_sell1":["flow1",382452,83788,"image/webp"],"press_sell2":["flow2",406182,97284,"image/webp"],"press_sell3":["flow3",392938,98308,"image/webp"],"press_thumb0":["flow0",494622,195020,"image/webp"],"press_thumb1":["flow1",466240,157594,"image/webp"],"press_thumb2":["flow2",503466,225136,"image/webp"],"press_thumb3":["flow3",491246,154004,"image/webp"],"press_clip0":["studio",0,168858,"image/webp"],"press_clip1":["studio",168858,167606,"image/webp"],"press_clip2":["studio",336464,160346,"image/webp"],"press_entry6":["dm6",0,362982,"image/webp"],"sample7":["coupons",888608,16176,"image/webp"],"press_entry7":["dm7",0,221194,"image/webp"],"samplen1201":["coupons",904784,23556,"image/webp"],"press_n1201":["note12",0,239204,"image/webp"],"press_n1202":["note12",239204,138906,"image/webp"],"press_n1203":["note12",378110,65362,"image/webp"],"press_n1204":["note12",443472,107356,"image/webp"],"press_n1205":["note12",550828,84900,"image/webp"],"press_n1206":["note12",635728,92142,"image/webp"],"press_n1207":["note12",727870,68040,"image/webp"],"samplen1208":["coupons",928340,14576,"image/webp"],"press_n1208":["note12",795910,64118,"image/webp"],"press_n1209":["note12",860028,61922,"image/webp"],"press_n1210":["note12",921950,53996,"image/webp"],"press_n1211":["note12",975946,136720,"image/webp"],"press_n1301":["note13",0,97712,"image/webp"],"press_n1302":["note13",97712,94710,"image/webp"],"press_n1303":["note13",192422,91496,"image/webp"],"press_n1304":["note13",283918,100954,"image/webp"],"press_n1305":["note13",384872,47002,"image/webp"],"samplen1306":["coupons",942916,10698,"image/webp"],"press_n1306":["note13",431874,46490,"image/webp"],"press_n1307":["note13",478364,75366,"image/webp"],"press_n1308":["note13",553730,64144,"image/webp"],"samplen1309":["coupons",953614,8430,"image/webp"],"press_n1309":["note13",617874,43688,"image/webp"],"press_n1310":["note13",661562,71222,"image/webp"],"press_n1311":["note13",732784,108754,"image/webp"],"press_panel6":["dm6",362982,12196,"image/webp"],"press_ref1":["invite",0,43050,"image/webp"],"press_ref3":["invite",43050,112410,"image/webp"],"press_ref4":["diary",0,250099,"image/jpeg"],"press_tile0":["toolkit",0,9584,"image/webp"],"press_tile1":["toolkit",9584,9486,"image/webp"],"press_tile2":["toolkit",19070,10368,"image/webp"],"press_tile3":["toolkit",29438,9158,"image/webp"],"press_tile4":["toolkit",38596,11444,"image/webp"],"press_tile5":["toolkit",50040,10360,"image/webp"],"press_tool0":["diary",250099,89736,"image/webp"],"press_tool1":["invite",155460,85704,"image/webp"],"press_tool2":["studio",496810,81068,"image/webp"],"press_tool3":["toolkit",60400,76656,"image/webp"],"press_entry2":["item2",0,305932,"image/webp"],"press_panel2":["item2",305932,16034,"image/webp"],"press_entry3":["item3",0,284006,"image/webp"],"press_panel3":["item3",284006,15970,"image/webp"],"press_entry4":["item4",0,301848,"image/webp"],"press_panel4":["item4",301848,14376,"image/webp"],"press_entry5":["item5",0,274510,"image/webp"],"press_panel5":["item5",274510,13766,"image/webp"],"sample8":["coupons",962044,31822,"image/webp"],"press_entry8":["dm8",0,295204,"image/webp"],"press_panel8":["dm8",295204,15154,"image/webp"],"idCard":["shelf",2282108,76702,"image/webp"],"idStrap":["shelf",2358810,13338,"image/webp"]};
   const cv=document.querySelector('canvas'),c=cv.getContext('2d'),defs=bank.layout,images={}
 const rad=Math.PI/180,cl=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)),mix=(a,b,z)=>a+(b-a)*z,sm=z=>cl(z)**2*(3-2*cl(z)),out=z=>1-(1-cl(z))**3
 const blend=(a,b,z)=>a.map((v,i)=>mix(v,b[i],z))
@@ -285,10 +314,10 @@ const Foley=(()=>{
    else if(i===1||i===4||i===5)play('clasp',.33,i===4?.68:i===1?.77:.86,0,x)
    else play('pop',.32,i===6?.85:1.06,0,x)
  }
- function drop(ok,i,x){
+ function drop(ok,i,x,scan=0){
    if(!ok){play('pop',.23,.75,.13,defs[i].x);return}
-   play('basket',.55,i===6||i===2||i===5?.90:1.07,.065,x)
-   play('scan',.24,1.04,.198,x)
+   play('scan',.24,1.04,scan*.43,x)
+   play('basket',.55,i===6||i===2||i===5?.90:1.07,scan+.095,x)
  }
  function swing(p,x){
    const amount=Math.min(1,Math.abs(p.a)*2.2+Math.abs(p.va)*.23)
@@ -312,7 +341,8 @@ function begin(i,now){
 }
 function end(ok,now){
  if(mode!=='drag')return
- Foley.drop(ok,item,bx);lastPose=pose.slice();ts=now;mode=ok?'drop':'return';hot=-1;active=null
+ if(ok)scanTime=startCheckout(item,bx);else Foley.drop(false,item,bx)
+ lastPose=pose.slice();ts=now;mode=ok?'drop':'return';hot=-1;active=null
 }
 const defaultLabel=cv.getAttribute?.('aria-label')
  function home(){
@@ -321,7 +351,9 @@ const defaultLabel=cv.getAttribute?.('aria-label')
    hand=free=hanging=null
    if(cv.setAttribute)cv.setAttribute('aria-label',defaultLabel)
    if(active!==null&&cv.hasPointerCapture?.(active))cv.releasePointerCapture(active)
-   mode='shelf';hot=item=-1;pointer=null;active=null;heat.fill(0)}
+   mode='shelf';hot=item=-1;pointer=null;active=null;heat.fill(0)
+   if(ready)warmShelf()
+ }
 function pointerdown(e){
  if(!ready||block||active!==null||e.button>0)return
  Foley.wake();pointer=point(e)
@@ -404,11 +436,11 @@ const Pendant=(()=>{
    const k=1-exp(-dt*26)
    z.va=clamp(z.va+k*((a-z.a)/dt-z.va),-2.7,2.7)
    z.vh=clamp(z.vh+k*((h-z.h)/dt-z.vh),-690,690)
-   Object.assign(z,{a,b,h,last:now,drop:0})
+   Object.assign(z,{a,b,h,last:now,drop:z.drop*exp(-dt*21)})
  }
  function letGo(z,now){
    const tail=exp(-max(0,now-z.last-.029)*28)
-   return {...z,va:z.va*tail,vh:z.vh*tail}
+   return {...z,h:clamp(z.h+z.drop,-310,84),drop:0,va:z.va*tail,vh:z.vh*tail}
  }
  function paint(ctx,img,p,x,s,cast=true){
    const c=position(p,x,s),a=p.a,r=c.r
@@ -428,10 +460,12 @@ const Pendant=(()=>{
    for(let [k,col] of [[0,'#231f1d'],[.04,'#f6f5f3'],[.09,'#363433'],[.6,'#221f1d'],[.93,'#292629'],[.97,'#e6e4e0'],[1,'#3a3330']])jaw.addColorStop(k,col)
    ctx.fillStyle=jaw;ctx.fillRect(-38,-8,76,30)
    ctx.save();if(cast){ctx.shadowColor="rgba(4,20,54,.34)";ctx.shadowOffsetX=10;ctx.shadowOffsetY=15;ctx.shadowBlur=19}
-   ctx.drawImage(img.sleeve,-429,-71,858,920)
+   ctx.drawImage(img.sleeve||img.idCard,-429,-71,858,920)
    ctx.restore()
-   ctx.drawImage(img.insert,-383,61,766,726)
-   ctx.drawImage(img.film,-394,50,788,748)
+   if(img.sleeve){
+     ctx.drawImage(img.insert,-383,61,766,726)
+     ctx.drawImage(img.film,-394,50,788,748)
+   }
    // A moving strip light, reflected by the plastic as its normal changes.
    ctx.save();ctx.beginPath();ctx.roundRect(-410,-52,820,877,48);ctx.clip()
    let u=235-1370*r+220*p.b-1.05*p.h+.31*p.drop
@@ -442,7 +476,7 @@ const Pendant=(()=>{
    // The jaws pass through the die-cut slot, while the ribbon tracks the upper link.
    ctx.save()
    ctx.shadowColor='rgba(9,12,22,.58)';ctx.shadowOffsetX=6;ctx.shadowOffsetY=6;ctx.shadowBlur=9
-   ctx.drawImage(img.strap,-140,-399,280,420)
+   ctx.drawImage(img.strap||img.idStrap,-140,-399,280,420)
    ctx.restore()
    let spec=ctx.createLinearGradient(0,-158,0,15),q=clamp(.47+1.75*a+.8*p.b,.11,.89)
    for(let [k,o] of [[0,0],[q-.1,0],[q,.29],[q+.03,.05],[q+.09,0],[1,0]])spec.addColorStop(k,'rgba(255,255,255,'+o+')')
@@ -789,10 +823,14 @@ function staffAt(now){
   if(hand)return hand
   if(!animated)return Pendant.rest()
   if(free)return Pendant.release(free,Math.max(0,(now-letGoTime)/1000))
-  return Pendant.enter(Math.max(0,(now-ts)/1000))
+  const age=Math.max(0,(now-ts)/1000)
+  // Preserve the pendulum speed after the quicker drop-in.
+  if(mode==='staff')return Pendant.enter(age<.24?.12+age*1.45:.468+age-.24)
+  return Pendant.enter(age)
 }
 function openStaff(){
-  Foley.play('pop',.21,1.02);Foley.play('clasp',.45,1,animated?.452:.01);staffX=960;staffScale=.92;backdrop=null;hot=-1;tried=false;free=hand=null;mode='staff';ts=performance.now()
+  load('paper')
+  Foley.play('pop',.21,1.02);Foley.play('clasp',.45,1,animated?.224:.01);staffX=960;staffScale=.92;backdrop=null;hot=-1;tried=false;free=hand=null;mode='staff';ts=performance.now()
   hanging=staffAt(ts)
   if(cv.setAttribute)cv.setAttribute('aria-label','Szu-Ying Wu. Your local supplier of motion graphics, video tools & occasional oddities. 拖动工牌，松手后会自然摆动。点击空白处或按 Esc 返回货架。')
 }
@@ -806,7 +844,6 @@ function takePass(e){
   const now=performance.now()
   if(onExit()){home();return}
   if(!onPass()){home();return}
-  if(animated&&now-ts<468)return
   e.preventDefault();cv.focus();active=e.pointerId;cv.setPointerCapture(active)
   Foley.play('clasp',.22,.76,0,pointer.x);hand=Pendant.pick(hanging,staffX,staffScale,View.local(pointer,staffX,View.portraitY()),now/1000);tried=true
 }
@@ -821,7 +858,7 @@ function releasePass(){
  hand=null;active=null
 }
 function staffFrame(now,elapsed){
- const f=animated?sm(elapsed/.36):1
+ const f=animated?sm(elapsed/.18):1
  hanging=staffAt(now)
  if(!backdrop&&document.createElement){
    backdrop=document.createElement('canvas');backdrop.width=960;backdrop.height=540
@@ -850,6 +887,7 @@ function staffFrame(now,elapsed){
 }
 
 function startKey(e){
+ if(pendingPage&&e.key==='Escape'){clearRequest();return}
  if(block&&e.key==='Escape'){if(Pocket.active())Pocket.cancel();else home();return}
  if(block||!ready)return; if(Pocket.active()&&Pocket.key(e))return
  if(e.key==='Escape'&&scanBig){scanBig=false;return}
@@ -1217,6 +1255,7 @@ const Move=(()=>{
    return paper
  }
  function resetTurn(next,sub,now){
+   if(deferPage(next,()=>resetTurn(next,sub,performance.now())))return
    const before=tool
    let snap
    if(animated){
@@ -1321,12 +1360,55 @@ const Move=(()=>{
  function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
  function shadow(blur,x,y,col='#0b182965'){c.shadowBlur=blur;c.shadowOffsetX=x;c.shadowOffsetY=y;c.shadowColor=col}
  function layer(k){return lifts[k]||0}
+ // If the network is still busy, print a working index with shelf artwork.
+ // Use the DM's own hit regions so a price tag can be picked immediately.
+ function indexPage(open){
+   const info=Pocket.meta[item],n=info.tabs.length
+   c.save();c.globalAlpha*=open
+   put('desk',0,0,1920,1080)
+   if(images.fascia)fascia()
+   else{
+     c.drawImage(images.base,0,0,1920,197,0,0,1920,178)
+     c.drawImage(images.logo,40,27,596,136)
+     type('←  Back to shelves',1110,104,48,475,cream,'center')
+   }
+   at(sheet,()=>{
+     c.translate(0,158*(1-open));c.rotate(.03*(1-open))
+     shadow(14,5,10);box(-3,-3,1186,906,cream);c.shadowColor='transparent'
+     box(0,0,156,64,red);code('ITEM '+two(item+1),77,42,28,cream,'center')
+     code(info.dept,177,42,27,ink)
+     code('SYW MART®    /    '+info.qty,1140,42,25,ink,'right')
+     box(0,64,1180,695,'#164ab6')
+     type(defs[item].label,590,218,104,1080,ink,'center')
+     type(defs[item].label,586,211,104,1080,'#ffed9a','center')
+     box(44,268,219,58,yellow);type('What’s inside',153,308,32,205,ink,'center')
+     info.ing.forEach((s,i)=>type(s,285,292+i*34,31,855,cream,'left',500))
+     const step=1100/n
+     info.tabs.forEach((text,j)=>{
+       const x=40+step*(j+.5),a=pt(sheet)
+       const hot=a.x>=x-step/2&&a.x<x+step/2&&a.y>378&&a.y<751
+       const h=(hot?242:218)/Math.max(1,defs[item].r*.91),w=h*defs[item].r
+       c.save();c.translate(x,525);c.rotate((j%2?1:-1)*.06)
+       dot(0,0,126,hot?yellow:'#ffefac')
+       c.drawImage(images['p'+item],-w/2,-h/2,w,h)
+       dot(-91,-95,26,yellow);type('ABCD'[j],-91,-84,30,39,ink,'center')
+       box(-step*.46,132,step*.92,77,cream)
+       for(const y of [138,199])box(-step*.46,y,step*.92,4,red)
+       type(text,0,181,34,step*.85,ink,'center')
+       c.restore()
+     })
+     code('STAFF PICK',50,846,30,red)
+     type(info.tabs[0],300,846,42,580,ink)
+     box(962,790,183,72,yellow);type('See how ↗',1054,839,31,163,ink,'center')
+   })
+   c.restore()
+ }
  function paintLeaf(g,now,snap){
    using(g,()=>{
      put('leaf',0,0,1180,900)
      for(let j=0;j<4;j++){
        const x=40+275*(j+.5),q=layer('tool'+j)
-       if(q>.005){
+       if(q>.005&&images.dance){
          c.save();c.globalAlpha*=q
          c.beginPath();c.ellipse(x,548,119,147,0,0,Math.PI*2);c.clip()
          thumbnail(j,x-122.5,397,245,302,.33+(now-entered)*.00055);c.restore()
@@ -1636,6 +1718,7 @@ const Move=(()=>{
      cv.setAttribute?.('aria-label',name)
    }
    function enter(j){
+     if(deferPage(j,()=>enter(j)))return
      reset();id=j;prepare(j);announce()
      Foley.play('packet',.32,1.02,0,1290)
      if(animated)Foley.play('clasp',.11,1.06,.35,960)
@@ -1778,6 +1861,7 @@ const Move=(()=>{
    },{passive:false})
    function advance(t){
      const dt=cl(t-last,0,52);last=t;hot=hover()
+     if(id<0&&hot.startsWith('flow'))prime(1,+hot[4])
      if(hot)hovers[hot]??=0
      for(let h in hovers)hovers[h]=mix(hovers[h],+(h===hot),animated?1-Math.exp(-dt*.019):1)
      if(id<0)return
@@ -1808,7 +1892,7 @@ const Move=(()=>{
          put('stack',-50,-40,1280,980);put('aiLeaf',0,0,1180,900)
          for(let i=0;i<4;i++){
            const x=40+275*(i+.5),h=hovers['flow'+i]||0
-           if(h>.01){
+           if(h>.01&&image('thumb'+i)){
              c.save();c.globalAlpha*=h
              c.beginPath();c.ellipse(x,548,119.7,148,0,0,Math.PI*2);c.clip()
              thumb(i,animated?Math.floor((t-openTime)/175)%30:12,x-122.5,397,245,302)
@@ -2277,6 +2361,7 @@ const Move=(()=>{
      cv.setAttribute?.('aria-label',text+' Esc 返回。')
    }
    function enter(j,n=0){
+     if(deferPage(j,()=>enter(j,n)))return
      if(j===which&&isEvent()){change(n);return}
      const t=now(),old=which
      if(animated&&old!==j){
@@ -2487,7 +2572,7 @@ const Move=(()=>{
          ticket(x+3,698-h*4,1100/names.length-21,66,s,h,h>.35,true,(j%2?1:-1)*3.3)
          return
        }
-       if(animated&&h>.02){
+       if(animated&&h>.02&&(!launch||image(fullKey(j,0)))){
          c.save();c.globalAlpha*=h
          c.beginPath()
          if(launch)c.roundRect(x-258.2,400,516.4,296,26)
@@ -2691,6 +2776,7 @@ const Move=(()=>{
    }
    function page(t,open){
      hot=hover()
+     if(which<0&&hot.startsWith('window'))prime(item,+hot[6])
      const dt=cl(t-lastTick,0,48);lastTick=t
      if(hot)poses[hot]??=0
      for(let k in poses)poses[k]=mix(poses[k],+(k===hot),animated?1-Math.exp(-dt*.021):1)
@@ -2749,8 +2835,8 @@ const Move=(()=>{
  })()
 
  const route=(one,two,more)=>(...args)=>(item>=2?more:item===1?two:one)(...args)
- return {number,badge,sample,editionSample:Editions.sample,ed:Editions,flow:Flow,
- motion:{act,flip,paint(t){boardInk(c,t)},read(){return {tool,ae,choice,duo,play,choices:choices[pageID()],notes:notes[pageID()][ae?0:choice]}},seek(x,t){play=false;jump(cl(x,0,.999)*duration(),t)}},reset(){reset();Flow.reset();Editions.reset()},
+ return {number,badge,sample,indexPage,editionSample:Editions.sample,ed:Editions,flow:Flow,
+ motion:{act,flip,paint(t){boardInk(c,t)},read(){return {tool,ae,choice,duo,play,choices:choices[pageID()],notes:notes[pageID()][ae?0:choice]}},seek(x,t){play=false;jump(cl(x,0,.999)*duration(),t)}},reset(){clearRequest();reset();Flow.reset();Editions.reset()},
    down:route(down,Flow.down,Editions.down),move:route(move,Flow.move,Editions.move),up:route(up,Flow.up,Editions.up),hover:route(hover,Flow.hover,Editions.hover),key:route(key,Flow.key,Editions.key),
    page:route(page,Flow.page,Editions.page),announce:route(announce,Flow.announce,Editions.announce),cursor:route(cursor,Flow.cursor,Editions.cursor),overlay:route(()=>{},Flow.overlay,Editions.overlay)}
 })()
@@ -3160,7 +3246,7 @@ const Merch=(()=>{
    const next=browsing&&guide<0&&over===-1?(hot>=0?hot:pin>=0?pin:featured):-1
    if(aim!==next){
      aim=next;since=now
-     if(aim>=0)wells[aim].entered=now
+     if(aim>=0){wells[aim].entered=now;if(!saveData)projectReady(aim)}
    }
    const wanted=aim>=0&&(now-since>(featured===aim?125:300)||pin===aim)?aim:-1
    if(wanted!==coupon){
@@ -3365,9 +3451,10 @@ const Pocket=(()=>{
    spots.pop();spot(0,edge+37,402,h-37,'help')
    if(grabbing){
      box(0,head,402,edge-head,'#0013316c')
-     const p=fall?sm((t-fall.t)/320):0
+     const p=fall?sm((t-fall.t-fall.scan)/185):0
      const x=fall?mix(fall.x,110,p):held.x,y=fall?mix(fall.y,yTarget(),p)-54*Math.sin(p*Math.PI):held.y-26
      pack(grabbing.id,x,y,mix(136,88,p),mix(grabbing.a,-9,p))
+     if(fall?.scan)scanBeam(g,x,y,Math.max(105,defs[fall.id].r*150),148,(t-fall.t)/fall.scan)
    }
    function yTarget(){return edge+35+(foot-edge-35)/2}
    if(pinned>=0)coupon(t)
@@ -3442,7 +3529,11 @@ const Pocket=(()=>{
  function cover(t){
    const d=meta[item],y=paperTop(tone[item]),h=foot-y
    const art=images['press_'+(item===0?'leaf':item===1?'aiLeaf':'entry'+item)]
-   piece(art,0,74/900*art.height,art.width,202/900*art.height,14,y,370,73)
+   if(!art){
+     txt(defs[item].label,201,y+52,32,yellow,340,'center')
+     const span=(h-194)/d.tabs.length
+     d.tabs.forEach((s,j)=>tag(36,y+166+j*span,330,span*.76,s+'  ↗','open'+j,false,j%2?1:-1,19))
+   }else piece(art,0,74/900*art.height,art.width,202/900*art.height,14,y,370,73)
    rot(84,y+86,-3);box(-58,-11,116,22,yellow);txt('What’s Inside',0,6,15,navy,106,'center');g.restore()
    para(d.ing.join(' '),26,y+118,15.6,350,cream,3)
    const u=y+164,hh=(h-178)/2
@@ -3452,9 +3543,10 @@ const Pocket=(()=>{
        const x=full||d.tabs.length===3&&j===2?199:110+col*178,v=u+row*hh,hh2=hh-26
        const w=full?Math.min(331,hh2*2.05):Math.min(135,hh2*.84)
        const v2=v+3
-       if(item===6){
+       const thumb=j?'n1201':'n1309',photo=images['press_'+thumb]||images['sample'+thumb]
+       if(item===6&&photo){
           clip(x-w/2,v2,w,hh2,10)
-          pic(images['press_'+(j?'n1201':'n1309')],x-w/2,v2,w,hh2)
+          pic(photo,x-w/2,v2,w,hh2)
           g.restore();rot(x+w/2-30,v2+17,4);box(-26,-11,52,22,yellow)
           txt(''+(2024-j),0,5,14,navy,47,'center',mono);g.restore()
        }else{
@@ -3668,7 +3760,7 @@ const Pocket=(()=>{
  }
  function flash(t){
    if(!animated||!from)return
-   const a=sm((t-turn)/380)
+   const a=sm((t-turn)/flipDuration)
    if(a>=1){from=null;return}
    const span=402*(1-a)
    clip(0,head,span,H-head)
@@ -3677,8 +3769,10 @@ const Pocket=(()=>{
    ;[0,.21,.96,.38,0].forEach((b,j)=>shade.addColorStop(j*.25,j===2?'#fffde1fa':'rgba(5,13,40,'+b+')'))
    box(span-33,head,44,H-head,shade)
  }
- function snap(){
+ let flipDuration=380
+ function snap(duration=380){
    if(!animated)return
+   flipDuration=duration
    from=document.createElement('canvas');from.width=phone.width;from.height=phone.height
    from.getContext('2d').drawImage(phone,0,0);turn=time()
  }
@@ -3687,19 +3781,20 @@ const Pocket=(()=>{
  }
  function view(i){
    item=i;sub=-1;mode='project';scanBig=large=false;flow=toFlow=0;pointer=null;active=null
-   ts=time();Move.reset();recordView(i,ts);Merch.idle()
+   ts=time();Move.reset();projectReady(i);recordView(i,ts);Merch.idle()
    wakeButton(defs[i].label+'。轻触价签查看项目，左右滑动切换。')
  }
  function take(id,x,y){
    if(id<0||id>=9)return
    pinned=-1;held=null;projectReady(id)
-   fall={id,x,y,a:-7,t:time()};Foley.drop(true,id,960)
+   fall={id,x,y,a:-7,t:time(),scan:1000*startCheckout(id,960)}
  }
  function goHome(){
    loading.hidden=true;home();held=fall=null;pinned=sub=-1;scanBig=large=false;from=null
    wakeButton('滑动浏览货架，长按试吃，点按或拖入购物篮。')
  }
  function open(j){
+   if(deferPage(j,()=>open(j)))return
    snap();sub=j;large=false;flow=toFlow=0
    if(item===1)Move.flow.enter(j)
    if(item===0)Move.motion.act('tool'+j)
@@ -3783,6 +3878,8 @@ const Pocket=(()=>{
    lesson=-1;e.preventDefault();phone.setPointerCapture?.(e.pointerId);Foley.wake()
    const p=pointOf(e),key=find(p)
    const id=mode==='shelf'&&!key?pickAt(p):-1
+   if(id>=0&&!saveData)projectReady(id)
+   if(key.startsWith('open'))prime(item,+key.slice(4))
    touch={...p,key,id,finger:e.pointerId,t:time(),p,pos,flow,behave:'',a:0}
    if(key==='id'){
      if(!animated)return
@@ -3875,13 +3972,8 @@ const Pocket=(()=>{
    if(touch&&touch.id>=0&&!touch.behave&&t-touch.t>423){
       touch.behave='sample';pinned=touch.id;since=t;Foley.play('packet',.2,1.1)
    }
-   if(fall&&(!animated||t-fall.t>=340)){
-      if(projectReady(fall.id)){
-        const i=fall.id;fall=null;loading.hidden=true;snap();view(i)
-      }else if(t-fall.t>640){
-        const failed=projectPacks(fall.id).some(k=>failures.has(k))
-        waitLabel(failed?'Tap to reload':'Opening '+defs[fall.id].label+'…',failed)
-      }
+   if(fall&&(!animated||t-fall.t>=fall.scan+190)){
+     const i=fall.id;fall=null;snap(195);view(i)
    }
    Foley.setPanel(mode)
    if(mode==='shelf'){row(t,dt);tour(t)}
@@ -3893,51 +3985,127 @@ const Pocket=(()=>{
    if(t-toast<1750){box(45,foot-49,319,39,navy,20);txt(tip,205,foot-23,16,cream,300,'center')}
    status()
  }
- return {teach,cancel:goHome,active:activePhone,render,key,test:()=>({pos,max,mode,item,sub,large,pinned,edge,head,foot,spots})}
+ return {meta,teach,cancel:goHome,active:activePhone,render,key,test:()=>({pos,max,mode,item,sub,large,pinned,edge,head,foot,spots})}
 })()
 
-function projectPacks(i){
- return i===0?['binder','coupons','item0']:['binder',i===1?'flow':'item'+i]
-}
+// The DM cover is independent of the films, tools and diagrams behind the price tags.
+const covers=['dm0','dm1','item2','item3','item4','item5','dm6','dm7','dm8']
+const saveData=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')
+const hasFront=i=>loadedPacks.has('binder')&&loadedPacks.has(covers[i])
 function projectReady(i){
- let complete=true
- for(const name of projectPacks(i))if(!ensure(name))complete=false
- return complete
+ const cover=ensure(covers[i])
+ return ensure('binder')&&cover
 }
-let waitStart=0
-function tick(now){
- const accessory=mode==='staff'||mode==='slip'
- const waiting=accessory?!ensure('paper'):(mode==='project'||mode==='drop')&&!projectReady(item)
- if(waiting){
-   if(!block){block=true;waitStart=now}
-   const failed=(accessory?['paper']:projectPacks(item)).some(name=>failures.has(name))
-   if(failed||now-waitStart>425)waitLabel(failed?'Tap to reload':'SYW MART®   /   Unpacking…',failed)
-   if(mode!=='drop'){requestAnimationFrame(tick);return}
+function details(i,j){
+ if(i===0)return ['motion','coupons']
+ if(i===1)return ['rails','flow'+j]
+ if(i===6)return [j===0?'note13':'note12']
+ if(i===7)return [j===0?'studio':'toolkit']
+ if(i===8&&j>0)return [j===1?'invite':'diary']
+ return []
+}
+function prime(i,j){
+ if(saveData)return
+ for(const name of details(i,j))if(!loadedPacks.has(name)&&!failures.has(name)&&!inFlight.has(name))load(name,'low')
+}
+// Let the chosen product cut in front of the background work.
+const warmOrder=[0,4,1,6,8,5,2,3,7]
+let warming=0
+function warmShelf(){
+ if(saveData||mode!=='shelf'||warming>=3)return
+ while(warmOrder.length&&warming<3){
+   const i=warmOrder.shift()
+   if(loadedPacks.has(covers[i]))continue
+   warming++
+   load(covers[i],'low').finally(()=>{warming--;warmShelf()})
  }
- if(block&&!waiting){loading.hidden=true;block=false;ts=now-(mode==='drop'?Math.min(190,now-ts):0)}
+}
+let pendingPage=null
+function clearRequest(){
+ if(pendingPage){pendingPage=null;loading.hidden=true;loading.onclick=null}
+}
+function deferPage(j,resume){
+ clearRequest()
+ if(j<0)return false
+ const names=['binder',covers[item],...details(item,j)]
+ if(names.every(k=>loadedPacks.has(k)))return false
+ pendingPage={i:item,j,names,resume,since:performance.now()}
+ for(const k of names)load(k)
+ return true
+}
+function checkRequest(now){
+ if(!pendingPage)return
+ const {i,j,names,resume,since}=pendingPage
+ if(mode!=='project'||i!==item){clearRequest();return}
+ if(names.every(k=>loadedPacks.has(k))){clearRequest();resume();return}
+ const failed=names.some(k=>failures.has(k))
+ if(failed||now-since>420){
+    waitLabel(failed?'Tap to retry':Pocket.meta[i].tabs[j]+'  ·  Loading…',failed)
+    if(failed)loading.onclick=()=>deferPage(j,resume)
+ }
+}
+// A single light sweep uses the existing product image and the checkout sound.
+function scanBeam(ctx,x,y,w,h,t){
+ if(t<=0||t>=1||!animated)return
+ ctx.save()
+ ctx.globalAlpha*=Math.min(1,6*t,6*(1-t))
+ ctx.translate(x,y+h*(sm(t)-.5))
+ const glow=ctx.createLinearGradient(0,-h*.09,0,h*.09)
+ glow.addColorStop(0,'#ff142000');glow.addColorStop(.5,'#ff1335bd');glow.addColorStop(1,'#ff142000')
+ ctx.fillStyle=glow;ctx.fillRect(-w/2,-h*.09,w,h*.18)
+ ctx.shadowBlur=8;ctx.shadowColor='#f80515';ctx.fillStyle='#f11';ctx.fillRect(-w/2,-h*.011,w,h*.022)
+ ctx.fillStyle='#fff3ce';ctx.fillRect(-w/2,-h*.003,w,h*.006)
+ ctx.restore()
+}
+let scanTime=0
+function startCheckout(i,x){
+ const cold=!projectReady(i)
+ const scan=animated&&cold ? .31 : 0
+ Foley.drop(true,i,x,scan)
+ return scan
+}
+
+let waitStart=0,lastProject=-1
+function tick(now){
+ checkRequest(now)
+ if(mode==='slip'&&!ensure('paper')){
+   if(!block){block=true;waitStart=now}
+   const failed=failures.has('paper')
+   if(failed||now-waitStart>425)waitLabel(failed?'Tap to reload':'Printing…',failed)
+   requestAnimationFrame(tick);return
+ }
+ if(block){loading.hidden=true;block=false;ts=now}
+ if(mode!=='project')lastProject=-1
+ else if(lastProject!==item&&hasFront(item)){
+   lastProject=item
+   prime(item,0)
+   if(item===7||item===8)prime(item,1)
+   if(item===8)prime(item,2)
+ }
  if(Pocket.active()){Pocket.render(now);requestAnimationFrame(tick);return}
  View.fit()
  Foley.setPanel(mode)
  let dt=cl((now-last)*.001,0,.033);last=now
  let elapsed=(now-ts)/1000,b=(now-born)/1000
  if(mode==='slip'){showSlip(now,elapsed);requestAnimationFrame(tick);return}
- const picked=mode==='project',open=picked?1:mode==='drop'&&!waiting?sm((elapsed-.19)/.51):0
- if(mode==='staff'&&backdrop&&elapsed>.36){staffFrame(now,elapsed);requestAnimationFrame(tick);return}
+ const flight=elapsed-scanTime
+ const picked=mode==='project',open=picked?1:mode==='drop'?(animated?sm((flight-.115)/.25):1):0
+ if(mode==='staff'&&backdrop&&elapsed>.18){staffFrame(now,elapsed);requestAnimationFrame(tick);return}
  if(!picked){
   Merch.frame(now,dt);Merch.stamp(now)
  }
  if(item>=0){
-  let s=defs[item],drag=mode==='drag',ret=mode==='return',drop=mode==='drop',target=inside(),entry=animated?out(b/.29):1
+  let s=defs[item],drag=mode==='drag',ret=mode==='return',drop=mode==='drop',target=inside(),entry=animated?out(b/.19):1
   let dim=ret?1-sm(elapsed/.28):entry,shrink=ret?sm(elapsed/.32):0
   let x=mix(bx+(bx>960?1:-1)*760*(1-entry+shrink),346,open),y=mix(by,628,open)
-  let vib=drop&&animated?Math.sin(elapsed*24)*Math.exp(-6*elapsed):0
+  let vib=drop&&animated&&flight>0?Math.sin(flight*24)*Math.exp(-6*flight):0
   let z=mix(.706+(drag&&target?.054:0),1,open)-vib*.055
   if(!picked){c.fillStyle='rgba(12,18,31,'+dim*.54+')';c.fillRect(0,0,1920,1080)}
-  if(open>0)Move.page(now,open)
+  if(open>0){if(hasFront(item))Move.page(now,open);else Move.indexPage(open)}
   View.at(x,y,()=>{
   if(drag&&target){c.save();c.fillStyle='#ffde21';c.beginPath();c.roundRect(x-235,y-317,470,610,60);c.fill();c.restore()}
   let rot=mix(bx>960?3:-3,-3,open)
-  draw(drop||picked?'picked':'bucket',x,y+vib*22,720*z,900*z,rot)
+  draw((drop&&flight>0)||picked?'picked':'bucket',x,y+vib*22,720*z,900*z,rot)
   })
   if(drag)badge(target?'Release':'Drop to open',x,y+335/View.sy,target?'#ffdf17':'#fffdf5')
   if(drag){
@@ -3953,8 +4121,14 @@ function tick(now){
    View.held(item,blend(lastPose,View.pose(item,s.pos),out(elapsed/.29)));if(elapsed>.31)home()
   }else{
    let dst=[x,y+vib*19,s.fh*z,-10+vib*6]
-   View.held(item,picked?dst:blend(lastPose,dst,out(elapsed/.22)))
-   if(drop&&!waiting&&(!animated||elapsed>.71)){mode='project';recordView(item,now);if((item>=0)){Move.reset();Move.announce()}}
+   if(drop&&scanTime&&flight<0){
+     const q=cl(elapsed/scanTime)
+     const pose=lastPose.slice()
+     pose[1]-=24*Math.sin(Math.PI*q)/View.sy
+     View.held(item,pose)
+     View.at(pose[0],pose[1],()=>scanBeam(c,pose[0],pose[1],Math.max(190,pose[2]*s.r*1.16),pose[2]*1.07,q))
+   }else View.held(item,picked?dst:blend(lastPose,dst,animated?out(flight/.165):1))
+   if(drop&&(!animated||flight>.365)){mode='project';recordView(item,now);Move.reset();Move.announce()}
   }
  }
  if(picked)Move.overlay(now)
@@ -3968,13 +4142,13 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 const loading=document.getElementById('tip'),loadedPacks=new Set()
-const inFlight=new Map(),failures=new Map(),bundleSizes={"shelf":2282108,"binder":213484,"coupons":993866,"studies":1891330,"item0":797160,"item7":936128,"item6":2329382,"item8":891357,"item2":321966,"item3":299976,"item4":316224,"item5":288276,"effects":230580}
+const inFlight=new Map(),failures=new Map(),shelfBytes=2372148
 let block=false
-const resource=name=>'assets/mart/'+(name==='paper'||name==='flow'?'':'browse/')+name+'.bin'
-async function readPack(name){
+const resource=name=>'assets/mart/'+(name==='paper'?'':'browse/')+(name==='shelf'?'shelf-id':name)+'.bin'
+async function readPack(name,priority){
  const pending=name==='shelf'&&firstShelf
  if(pending)firstShelf=null
- const res=(pending&&await pending)||await fetch(resource(name),{priority:name==='shelf'?'high':'auto'})
+ const res=(pending&&await pending)||await fetch(resource(name),{priority})
  if(!res.ok)throw Error('Unavailable pack '+name+' ('+res.status+')')
  if(name!=='shelf'||!res.body?.getReader)return res.blob()
  const chunks=[],reader=res.body.getReader()
@@ -3983,12 +4157,12 @@ async function readPack(name){
    const {done,value}=await reader.read()
    if(done)break
    chunks.push(value);n+=value.byteLength
-   Entrance.scan(.08+.82*n/bundleSizes.shelf)
+   Entrance.scan(.08+.82*n/shelfBytes)
  }
  return new Blob(chunks)
 }
-async function unpack(name){
- const pack=await readPack(name)
+async function unpack(name,priority){
+ const pack=await readPack(name,priority)
  const assets=Object.entries(bank).filter(([k,v])=>k!=='layout'&&v[0]===name)
  let decoded=0
  const result=await Promise.all(assets.map(async ([key,[,offset,size,mime]])=>{
@@ -4002,17 +4176,17 @@ async function unpack(name){
  for(const [key,im]of result)images[key]=im
  loadedPacks.add(name)
 }
-async function fetchWithRetry(name){
- for(let i=0;i<3;i++)try{await unpack(name);return true}catch(error){
+async function fetchWithRetry(name,priority){
+ for(let i=0;i<3;i++)try{await unpack(name,priority);return true}catch(error){
    if(i===2){failures.set(name,error);return false}
    await new Promise(done=>setTimeout(done,300*(i+1)))
  }
 }
-function load(name){
+function load(name,priority='high'){
  if(loadedPacks.has(name))return Promise.resolve(true)
  if(!inFlight.has(name)){
    failures.delete(name)
-   inFlight.set(name,fetchWithRetry(name).finally(()=>inFlight.delete(name)))
+   inFlight.set(name,fetchWithRetry(name,priority).finally(()=>inFlight.delete(name)))
  }
  return inFlight.get(name)
 }
@@ -4032,9 +4206,7 @@ function startShop(now){
  ready=true
  performance.mark('shop-ready')
  if(Pocket.active())Pocket.teach(now);else Merch.teach(now)
- // Only warm the shared components. Individual departments load on selection.
- load('coupons')
- load('binder')
+ load('coupons','auto')
  Foley.prepare()
  cv.addEventListener('pointerdown',pointerdown);cv.addEventListener('pointermove',pointermove)
  cv.addEventListener('pointerup',pointerup);cv.addEventListener('pointercancel',e=>{if(e.pointerId===active){if(mode==='project'&&(item>=0))Move.up(true);else if(mode==='staff'||mode==='slip')releasePass();else if(!Merch.finishFinger(performance.now(),true))end(false,performance.now())}})
@@ -4052,6 +4224,7 @@ load('shelf').then(ok=>{
    else{View.fit();Merch.frame(now,0);Merch.stamp(now)}
    performance.mark('shelf-painted')
    Entrance.reveal(startShop)
+   load('binder');warmShelf()
  })
 })
 </script></html>
