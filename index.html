@@ -606,7 +606,9 @@ const Counter=(()=>{
    if(stickers.has(key))return stickers.get(key)
    const page=document.createElement('canvas')
    page.width=1440;page.height=825
-   const g=page.getContext('2d'),blue='#1547ae',navy='#0e2a58'
+   const g=page.getContext('2d')
+   let seed=21
+   const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216
    g.scale(3,3)
    if(key==='site'){
      const dark='#252633'
@@ -622,59 +624,30 @@ const Counter=(()=>{
      }
      write(g,'S Y W   •   0 0 0 1',248,207,16,dark,'left',mono)
    }else{
-     // One square of uncoated label stock. Draw at print scale and keep a clear margin round the symbol.
-     const paper='#e6eefb',ink='#0b3071'
+     // A flat, die-cut paper label with a single blue ink. The inset rules
+     // leave at least four blank modules on every side of the QR.
+     const stock='#f1e9c1',blue='#253883'
      g.save();g.translate(262,133);g.rotate(-.085)
-     function cut(){
-       g.beginPath();g.moveTo(-111,-111);g.lineTo(111,-111);g.lineTo(111,67)
-       g.quadraticCurveTo(105,89,72,111);g.lineTo(-111,111);g.closePath()
-     }
      g.save()
-     g.shadowColor='#21170864';g.shadowBlur=18;g.shadowOffsetY=12;g.shadowOffsetX=5
-     cut();g.fillStyle='#968970';g.fill()
-     g.shadowColor='#1414157d';g.shadowBlur=5;g.shadowOffsetY=4;g.shadowOffsetX=1;cut();g.fill()
+     g.shadowColor='#52351455';g.shadowBlur=4;g.shadowOffsetY=2
+     box(g,-112,-118,224,236,stock,16)
      g.restore()
-     g.save();cut();g.clip()
-     const base=g.createLinearGradient(-106,-105,104,137)
-     ;['#f3f7ff','#dfe9f9','#d4e1f5'].forEach((col,i)=>base.addColorStop(i*.5,col))
-     box(g,-112,-112,224,224,base)
-     // Preserve the unprinted paper on the reverse of every ink stroke.
-     printQR(g,'wechat',0,-13,153,ink,null)
-     write(g,'WeChat',0,97,23,ink,'center',face,103)
-     for(const x of [-87,50])box(g,x,89,37,1.4,ink)
-     const crease=(x0,y0,x1,y1,a)=>{
-       const r=g.createLinearGradient(x0,y0,x1,y1)
-       for(const [n,c] of a)r.addColorStop(n,c)
-       box(g,-114,-114,228,228,r)
+     g.beginPath();g.roundRect(-112,-118,224,236,16);g.clip()
+     g.strokeStyle=blue;g.lineWidth=1
+     g.beginPath();g.roundRect(-105.5,-111.5,211,223,10);g.stroke()
+     printQR(g,'wechat',0,-15,154,blue,null)
+     box(g,-105.5,81.5,211,2,blue)
+     write(g,'WECHAT',0,104,22,blue,'center',mono)
+     // Fine fibres embedded in the paper, with a lighter touch over the ink.
+     for(let j=0;j<6400;j++){
+       const x=noise()*224-112,y=noise()*236-118,a=noise()*Math.PI,d=.35+noise()*2.5
+       g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)
+       g.globalAlpha=Math.abs(x)<78&&Math.abs(y+15)<78 ? .14 : .62
+       g.lineWidth=noise()*.41+.12;g.strokeStyle=noise()<.52?'#fffdfca1':'#72542636';g.stroke()
      }
-     crease(-99,-36,-83,-40,[[0,'#fff0'],[.31,'#fff0'],[.51,'#243b5712'],[.59,'#ffffff56'],[.76,'#fff0'],[1,'#fff0']])
-     crease(-18,72,-16,91,[[0,'#fff0'],[.42,'#fff0'],[.52,'#fffffe55'],[.63,'#5a635d23'],[1,'#fff0']])
-     crease(67,64,100,97,[[0,'#0c244000'],[.53,'#16284310'],[.68,'#07132a52'],[.9,'#09183176'],[1,'#08152614']])
-     box(g,-111,-111,222,1.4,'#ffffffd6');box(g,-111,-111,1,222,'#ffffffcf')
-     g.restore()
-     // The lifted corner casts a contact shadow on the face of the label.
-     g.save();g.beginPath();g.moveTo(111,67)
-     g.bezierCurveTo(101,71,87,73,74,74);g.quadraticCurveTo(75,96,72,111)
-     g.quadraticCurveTo(102,91,111,67);g.closePath()
-     const f=g.createLinearGradient(77,76,96,93)
-     ;[[0,'#fffcf2'],[.4,'#f4f0e5'],[.82,'#cdcbbc'],[1,'#b4b7ad']].forEach(([n,col])=>f.addColorStop(n,col))
-     g.shadowColor='#211e1b73';g.shadowBlur=9;g.shadowOffsetX=-3;g.shadowOffsetY=-3;g.fillStyle=f;g.fill();g.restore()
      g.restore()
    }
    const pix=g.getImageData(0,0,page.width,page.height),data=pix.data
-   let seed=21
-   const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>8)/16777216
-   if(key==='wechat'){
-     g.save();g.translate(262,133);g.rotate(-.085)
-     g.beginPath();g.moveTo(-111,-111);g.lineTo(111,-111);g.lineTo(111,67);g.quadraticCurveTo(102,91,72,111);g.lineTo(-111,111);g.closePath();g.clip()
-     for(let j=0;j<9300;j++){
-       let x=noise()*222-111,y=noise()*222-111,a=noise()*3.142,d=.45+noise()*3.4
-       g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)
-       g.globalAlpha=(Math.abs(x)<83&&Math.abs(y+13)<85)?.12:.92;g.lineWidth=noise()*.44+.13;g.strokeStyle=noise()<.52?'#fffff873':'#1e366428';g.stroke()
-     }
-     g.restore()
-     pix.data.set(g.getImageData(0,0,page.width,page.height).data)
-   }
    const tooth=Float32Array.from({length:480*276},()=>noise()-.5)
    for(let r=0;r<825;r++){
      const line=key==='site'?noise()*14+(r%9===0?16:0):noise()*1.8
@@ -682,7 +655,9 @@ const Counter=(()=>{
        const i=(1440*r+x)*4
        if(!data[i+3])continue
        const s=(noise()+noise()+noise()-1.5)
-       let n=key==='site'?(line+s*34+(noise()<.011?66:0))*(1-data[i]/255):(s*24+line+tooth[(r/3|0)*480+(x/3|0)]*17)*(.34+.66*Math.max(0,Math.min(1,(Math.max(Math.abs((x-786)*.9964-(r-399)*.0849),Math.abs((r-399)*.9964+(x-786)*.0849+39))-214)/82)))
+       const n=key==='site'
+         ?(line+s*34+(noise()<.011?66:0))*(1-data[i]/255)
+         :(s*11+line+tooth[(r/3|0)*480+(x/3|0)]*11)*(data[i]<125 ? .45 : 1)
        for(let k=0;k<3;k++)data[i+k]+=n
      }
    }
