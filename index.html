@@ -4117,7 +4117,7 @@ const ProjectDemo=(()=>{
    back.querySelector('span').textContent=i===7?'← Back to Tools':'← Back to Pick & Mix'
    frame=document.createElement('iframe')
    frame.title=Pocket.meta[i].tabs[j]+' · SYW MART'
-   frame.src='assets/mart/project-previews/index.html#'+key
+   frame.src='assets/mart/project-previews/index.html?r=2#'+key
    dialog.append(frame)
    dialog.showModal()
    return true
