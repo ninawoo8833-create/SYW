@@ -3128,6 +3128,42 @@ const Merch=(()=>{
    }
    c.restore()
  }
+ // The logo includes a yellow flower and a translucent drop shadow. Keep only
+ // the opaque white enamel, inset one source pixel to skip isolated glints.
+ let letterMask,gloss
+ function makeLetterMask(){
+   const logo=images.logo,w=logo.width,h=logo.height
+   letterMask=document.createElement('canvas')
+   letterMask.width=w;letterMask.height=h
+   const g=letterMask.getContext('2d')
+   g.drawImage(logo,0,0)
+   const pixels=g.getImageData(0,0,w,h),p=pixels.data
+   const face=new Uint8ClampedArray(w*h)
+   for(let i=0;i<face.length;i++){
+     const k=4*i,white=Math.min(p[k],p[k+1],p[k+2])
+     face[i]=255*cl((p[k+3]-235)/16)*cl((white-176)/28)
+   }
+   for(let i=w;i<face.length-w;i++){
+     p[4*i+3]=Math.min(face[i],face[i-1],face[i+1],face[i-w],face[i+w])
+   }
+   g.putImageData(pixels,0,0)
+   gloss=letterMask.cloneNode().getContext('2d')
+ }
+ function letterShine(t){
+   if(!letterMask)makeLetterMask()
+   const {width:w,height:h}=letterMask
+   // Sweep in artwork coordinates, starting and ending clear of the letters.
+   const slant=.38,r=w*.14,x=t*(w+h*slant+2*r)-r,d=r/(1+slant*slant)
+   const beam=gloss.createLinearGradient(x-d,-d*slant,x+d,d*slant)
+   for(const [stop,a] of [[0,0],[.28,.14],[.46,.53],[.5,.8],[.56,.46],[.74,.12],[1,0]]){
+     beam.addColorStop(stop,'rgba(255,254,243,'+a+')')
+   }
+   gloss.globalCompositeOperation='copy'
+   gloss.drawImage(letterMask,0,0)
+   gloss.globalCompositeOperation='source-in'
+   gloss.fillStyle=beam;gloss.fillRect(0,0,w,h)
+   return gloss.canvas
+ }
  // An enamel sign catches light as the pointer moves over the fascia.
  function fascia(now,dt,key){
    if(key!==previous){
@@ -3138,15 +3174,14 @@ const Merch=(()=>{
    staff=approach(staff,key==='staff'?1:0,17,dt)
    banner=approach(banner,key==='sign'?1:0,16,dt)
    ticket=approach(ticket,key==='paper'||now-poke<1300?1:0,15,dt)
-   let q=(now-logoTime)/1000,j=spin(q,15,5)
-   View.at(373.5,85,()=>draw('logo',373.5,84.77-4*j,701*(1+j*.035),176.62*(1+j*.033),-1.1*j))
-   if(animated&&q>=0&&q<.68){
-     let x=-155+q*1560
-     c.save();c.beginPath();c.rect(0,0,735,155);c.clip()
-     let beam=c.createLinearGradient(x-80,0,x+80,62)
-     ;[0,.15,.37,.12,0].forEach((v,i)=>beam.addColorStop(i/4,'rgba(255,250,221,'+v+')'))
-     c.fillStyle=beam;c.fillRect(x-150,0,270,158);c.restore()
-   }
+   const q=(now-logoTime)/1000,j=spin(q,15,5)
+   View.at(373.5,85,()=>{
+     const w=701*(1+j*.035),h=176.62*(1+j*.033)
+     c.save();c.translate(373.5,84.77-4*j);c.rotate(-1.1*j*rad)
+     c.drawImage(images.logo,-w/2,-h/2,w,h)
+     if(animated&&q>=0&&q<.68)c.drawImage(letterShine(q/.68),-w/2,-h/2,w,h)
+     c.restore()
+   })
    let s=1+.085*staff
    View.at(867,87,()=>{c.save();c.shadowColor='#2f0106a3';c.shadowOffsetX=1.3;c.shadowOffsetY=3;c.shadowBlur=4.3;const h=66*(1+.02*staff);draw('button',867,87,h*images.button.width/images.button.height,h);c.restore()})
    sign.angle=animated?rad*(.48*Math.sin(now*.00167)+spin((now-signTime)*.001,14,4.1)*5.5):0
