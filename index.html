@@ -85,6 +85,26 @@ body.device #preview #sfx{bottom:3.8%}
  #entrance canvas{width:100vw}
 }
 #tip{z-index:6;position:fixed;margin:0}
+/* Center the printed panel over the current shelf or receipt. */
+#checkout{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgb(5 6 10 / 65%);touch-action:none;cursor:progress}
+#checkout[hidden]{display:none}
+#checkout .print{font:700 min(4vw,2.85dvh,16px)/1.08 'Helvetica Neue',Arial,sans-serif;width:18em;padding:.45em .52em .5em;background:#fffef9;color:#0b0b0b;border:.14em solid;outline:.28em solid #fffef9;box-shadow:0 .65em 2.7em #0006}
+#checkout header,#checkout footer,#checkout .recipe div,#checkout .count{display:flex;justify-content:space-between;align-items:baseline}
+#checkout header{font-size:.88em;padding:.1em 0 .35em;border-bottom:1px solid}
+#checkout .print>b{display:block;letter-spacing:-.038em;font-size:3.23em;line-height:1.14;font-weight:800;padding-bottom:.06em}
+#checkout .count{font-size:1.65em;font-weight:1000;letter-spacing:-.05em;border-top:.31em solid;border-bottom:.15em solid;padding:.08em 0}
+#checkout .count small{font-size:.58em;letter-spacing:-.025em}
+#checkout .recipe{border-bottom:.5em solid}
+#checkout .recipe div{padding:.32em 0;letter-spacing:-.025em}
+#checkout .recipe div+div{border-top:1px solid}
+#checkout .recipe span{font-weight:400}
+#checkout .bars{height:3.6em;position:relative;margin:.7em .12em .46em}
+#checkout svg{width:100%;height:100%;display:block}
+#checkout i{position:absolute;top:-8%;height:116%;width:100%;left:0}
+#checkout i::before{content:"";display:block;width:4px;height:100%;background:#e7101b;box-shadow:0 0 9px #f32}
+#checkout footer{font:700 .73em/1 Menlo,monospace;letter-spacing:.06em}
+#checkout footer output{font-size:1.16em;letter-spacing:.04em}
+#checkout footer span{letter-spacing:.12em}
 </style>
 <div id="tip" role="status" hidden></div><div id="preview"><canvas width="1920" height="1080" tabindex="0" aria-label="将货架上的商品拖到出现的购物篮中查看项目，也可以按数字键 1 至 9，按 Esc 返回，按 I 查看和拖动员工工牌，按 P 打印已浏览项目，按 S 保存小票，按 M 切换音效，按 F 切换全屏。停留或长按查看试吃券，点店招或按 R 看店员推荐，点黄牌或按 H 演示拖放。"></canvas><canvas id="phone" width="804" height="1748" tabindex="0" aria-label="左右滑动浏览货架，点按或拖入下方购物篮查看，长按试吃。"></canvas><button type="button" id="sfx" title="关闭音效 (M)" aria-label="音效" aria-keyshortcuts="M" aria-pressed="true">
   <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -95,6 +115,16 @@ body.device #preview #sfx{bottom:3.8%}
     </g>
   </svg>
 </button>
+<div id="checkout" hidden role="status" lang="en">
+ <div class="print">
+  <header><strong>SYW MART®</strong><span></span></header>
+  <b>Ingredients</b>
+  <div class="count"><small>Project</small><strong></strong></div>
+  <div class="recipe"></div>
+  <div class="bars" aria-hidden="true"><svg viewBox="0 0 128 1" preserveAspectRatio="none"><path stroke="currentColor"/></svg><i></i></div>
+  <footer><output></output><span>SCANNING</span></footer>
+ </div>
+</div>
 </div>
 <div id="entrance" role="progressbar" aria-label="Opening SYW MART" aria-valuemin="0" aria-valuemax="100">
  <div class="door left"><i class="rail"></i><i class="rail"></i></div><div class="door right"><i class="rail"></i><i class="rail"></i></div>
@@ -341,12 +371,12 @@ function begin(i,now){
 }
 function end(ok,now){
  if(mode!=='drag')return
- if(ok)scanTime=startCheckout(item,bx);else Foley.drop(false,item,bx)
+ if(ok)startCheckout(item,bx);else Foley.drop(false,item,bx)
  lastPose=pose.slice();ts=now;mode=ok?'drop':'return';hot=-1;active=null
 }
 const defaultLabel=cv.getAttribute?.('aria-label')
  function home(){
-   scanBig=false;Move.reset()
+   cancelScan();scanBig=false;Move.reset()
    Merch.idle();if(mode!=='return'&&mode!=='shelf')Foley.play('pop',.245,.89)
    hand=free=hanging=null
    if(cv.setAttribute)cv.setAttribute('aria-label',defaultLabel)
@@ -355,7 +385,7 @@ const defaultLabel=cv.getAttribute?.('aria-label')
    if(ready)warmShelf()
  }
 function pointerdown(e){
- if(!ready||block||active!==null||e.button>0)return
+ if(!ready||block||!checkout.hidden||active!==null||e.button>0)return
  Foley.wake();pointer=point(e)
  if(mode==='staff'){takePass(e);return}
  if(mode==='slip'){receiptHit(e);return}
@@ -803,7 +833,7 @@ function receiptHit(e){
  if(hit==='site'){window.open(markets.url,'_blank','noopener,noreferrer');return}
  if(hit==='wechat'||hit==='close'){scanBig=hit==='wechat';Foley.play('pop',.21,scanBig?1.14:.95);return}
  if(typeof hit==='number'){
-  Foley.play('pop',.33,1.04);item=hit;mode='project';ts=now;by=545;bx=410;hand=free=null
+  startCheckout(hit,960);item=hit;mode='project';ts=now;by=545;bx=410;hand=free=null
   cv.setAttribute?.('aria-label',defaultLabel)
   Move.reset();Move.announce()
  }
@@ -887,6 +917,10 @@ function staffFrame(now,elapsed){
 }
 
 function startKey(e){
+ if(!checkout.hidden){
+   if(e.key==='Escape'){if(Pocket.active())Pocket.cancel();else home()}
+   return
+ }
  if(pendingPage&&e.key==='Escape'){clearRequest();return}
  if(block&&e.key==='Escape'){if(Pocket.active())Pocket.cancel();else home();return}
  if(block||!ready)return; if(Pocket.active()&&Pocket.key(e))return
@@ -2217,6 +2251,13 @@ const Move=(()=>{
           obj.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none'
           document.body.appendChild(obj);obj.src=data.src
           if(animated)obj.play().catch(()=>{})
+       }else if(item===4||item===5){
+         obj.onerror=()=>{
+           if(media!==obj)return
+           obj.onerror=()=>{if(media===obj)failed=true}
+           obj.src=data.src
+         }
+         obj.src=spreadURL(data.src)
        }else obj.src=data.src
      }
      const isReady=()=>film?film.readyState>=2:!!media?.naturalWidth
@@ -3127,6 +3168,7 @@ const Merch=(()=>{
    }
  }
  function samples(id,sec){
+   if(!saveData)ensure('coupons')
    if(!loadedPacks.has('coupons')){
      c.fillStyle='#fff9df';c.fillRect(12,61,388,207)
      const d=defs[id],h=155
@@ -3252,6 +3294,7 @@ const Merch=(()=>{
    if(wanted!==coupon){
      alpha=calm?0:cl(alpha-dt*10)
      if(alpha<=0){
+       if(wanted>=0&&!saveData)ensure('coupons')
        coupon=wanted;issued=now;deal=featured
        if(coupon>=0)Foley.play("packet",.093,1.49,0,couponX(coupon))
      }
@@ -3451,10 +3494,9 @@ const Pocket=(()=>{
    spots.pop();spot(0,edge+37,402,h-37,'help')
    if(grabbing){
      box(0,head,402,edge-head,'#0013316c')
-     const p=fall?sm((t-fall.t-fall.scan)/185):0
+     const p=fall?sm((t-fall.t)/185):0
      const x=fall?mix(fall.x,110,p):held.x,y=fall?mix(fall.y,yTarget(),p)-54*Math.sin(p*Math.PI):held.y-26
      pack(grabbing.id,x,y,mix(136,88,p),mix(grabbing.a,-9,p))
-     if(fall?.scan)scanBeam(g,x,y,Math.max(105,defs[fall.id].r*150),148,(t-fall.t)/fall.scan)
    }
    function yTarget(){return edge+35+(foot-edge-35)/2}
    if(pinned>=0)coupon(t)
@@ -3786,8 +3828,8 @@ const Pocket=(()=>{
  }
  function take(id,x,y){
    if(id<0||id>=9)return
-   pinned=-1;held=null;projectReady(id)
-   fall={id,x,y,a:-7,t:time(),scan:1000*startCheckout(id,960)}
+   pinned=-1;held=null;startCheckout(id,960)
+   fall={id,x,y,a:-7,t:time()}
  }
  function goHome(){
    loading.hidden=true;home();held=fall=null;pinned=sub=-1;scanBig=large=false;from=null
@@ -3806,7 +3848,7 @@ const Pocket=(()=>{
    const n=meta[item].tabs.length
    open((sub+d+n)%n)
  }
- function swap(j){snap();view(j);Foley.play('packet',.24,1.1)}
+ function swap(j){startCheckout(j,960);view(j)}
  function handle(key,p){
     if(!key)return
     const v=time()
@@ -3874,12 +3916,12 @@ const Pocket=(()=>{
    return p.y>=head&&p.y<edge&&j>=0&&j<9?j:-1
  }
  function down(e){
-   if(!live||!ready||block||touch||fall)return
+   if(!live||!ready||block||!checkout.hidden||touch||fall)return
    lesson=-1;e.preventDefault();phone.setPointerCapture?.(e.pointerId);Foley.wake()
    const p=pointOf(e),key=find(p)
    const id=mode==='shelf'&&!key?pickAt(p):-1
    if(id>=0&&!saveData)projectReady(id)
-   if(key.startsWith('open'))prime(item,+key.slice(4))
+   if(key.startsWith('open')&&item>=0)prime(item,+key.slice(4))
    touch={...p,key,id,finger:e.pointerId,t:time(),p,pos,flow,behave:'',a:0}
    if(key==='id'){
      if(!animated)return
@@ -3956,7 +3998,7 @@ const Pocket=(()=>{
      const d=e.key==='ArrowLeft'?-1:1
      if(mode==='shelf')handle(d===1?'right':'left')
      else if(mode==='project'){if(item===6&&sub>=0)Move.ed.step(d);else advance(d)}
-   }else if(mode==='shelf'&&/^[1-9]$/.test(e.key))view(+e.key-1)
+   }else if(mode==='shelf'&&/^[1-9]$/.test(e.key))swap(+e.key-1)
    else if(mode==='shelf'&&e.key==='i')handle('call')
    else if(mode!=='slip'&&e.key==='p')handle('slip')
    else if(mode==='project'&&sub<0&&/^[1-4]$/.test(e.key)&&+e.key<=meta[item].tabs.length)open(+e.key-1)
@@ -3972,8 +4014,8 @@ const Pocket=(()=>{
    if(touch&&touch.id>=0&&!touch.behave&&t-touch.t>423){
       touch.behave='sample';pinned=touch.id;since=t;Foley.play('packet',.2,1.1)
    }
-   if(fall&&(!animated||t-fall.t>=fall.scan+190)){
-     const i=fall.id;fall=null;snap(195);view(i)
+   if(fall&&(!animated||t-fall.t>=190)){
+     const i=fall.id;fall=null;view(i)
    }
    Foley.setPanel(mode)
    if(mode==='shelf'){row(t,dt);tour(t)}
@@ -4004,18 +4046,31 @@ function details(i,j){
  if(i===8&&j>0)return [j===1?'invite':'diary']
  return []
 }
+const spreadURL=src=>src.replace('assets/projects/','assets/mart/browse/compact/')
+ .replace(/(video-automation|visual-presets)\/(\d+)\.png$/,'$1-$2.webp')
+const warmedSpreads=new Map()
 function prime(i,j){
- if(saveData)return
+ if(saveData||i<0||j<0)return
+ if((i===4||i===5)&&j<Pocket.meta[i].tabs.length){
+   const path='assets/projects/'+(i===4?'video-automation/':'visual-presets/')+'0'+(i===4?j*2+1:j+1)+'.png'
+   const url=spreadURL(path)
+   if(!warmedSpreads.has(url)){
+     const im=new Image()
+     im.fetchPriority='low';im.src=url
+     warmedSpreads.set(url,im)
+   }
+ }
  for(const name of details(i,j))if(!loadedPacks.has(name)&&!failures.has(name)&&!inFlight.has(name))load(name,'low')
 }
 // Let the chosen product cut in front of the background work.
-const warmOrder=[0,4,1,6,8,5,2,3,7]
+const compact=saveData||innerWidth<=innerHeight*1.10||innerWidth*(devicePixelRatio||1)<=1920
+const warmOrder=[0,1]
 let warming=0
 function warmShelf(){
- if(saveData||mode!=='shelf'||warming>=3)return
- while(warmOrder.length&&warming<3){
+ if(saveData||mode!=='shelf'||warming>=1)return
+ while(warmOrder.length&&warming<1){
    const i=warmOrder.shift()
-   if(loadedPacks.has(covers[i]))continue
+   if(loadedPacks.has(covers[i])||inFlight.has(covers[i]))continue
    warming++
    load(covers[i],'low').finally(()=>{warming--;warmShelf()})
  }
@@ -4044,29 +4099,62 @@ function checkRequest(now){
     if(failed)loading.onclick=()=>deferPage(j,resume)
  }
 }
-// A single light sweep uses the existing product image and the checkout sound.
-function scanBeam(ctx,x,y,w,h,t){
- if(t<=0||t>=1||!animated)return
- ctx.save()
- ctx.globalAlpha*=Math.min(1,6*t,6*(1-t))
- ctx.translate(x,y+h*(sm(t)-.5))
- const glow=ctx.createLinearGradient(0,-h*.09,0,h*.09)
- glow.addColorStop(0,'#ff142000');glow.addColorStop(.5,'#ff1335bd');glow.addColorStop(1,'#ff142000')
- ctx.fillStyle=glow;ctx.fillRect(-w/2,-h*.09,w,h*.18)
- ctx.shadowBlur=8;ctx.shadowColor='#f80515';ctx.fillStyle='#f11';ctx.fillRect(-w/2,-h*.011,w,h*.022)
- ctx.fillStyle='#fff3ce';ctx.fillRect(-w/2,-h*.003,w,h*.006)
- ctx.restore()
+// One timed scan per project, independent of media readiness. The canvas
+// completes the basket motion behind the panel, including the cold-menu fallback.
+const checkout=document.getElementById('checkout')
+const scanDuration=920
+function cancelScan(){
+ if(checkout.hidden)return
+ checkout.getAnimations({subtree:true}).forEach(a=>a.cancel())
+ checkout.hidden=true
 }
-let scanTime=0
+function scanProject(i){
+ cancelScan()
+ projectReady(i)
+ if(!animated)return
+ const num=String(i+1).padStart(2,'0')
+ const label=defs[i].label
+ checkout.querySelector('header span').textContent=Pocket.meta[i].qty||'2 LAUNCHES'
+ checkout.querySelector('.count strong').textContent=num
+ checkout.querySelector('.count small').textContent=label
+ const rows=Pocket.meta[i].tabs.map((text,j)=>{
+   const row=document.createElement('div'),code=document.createElement('span')
+   code.textContent='ABCD'[j]
+   row.append(text,code)
+   return row
+ })
+ checkout.querySelector('.recipe').replaceChildren(...rows)
+ // Pick & Mix is a collection, not a single dated project.
+ const year=defs[i].year.replace('2023–24','2023–2024')
+ checkout.querySelector('output').textContent=i===8?'2026 EDITION':'YEAR '+year
+ // Decorative guard bars and a stable pattern for each product.
+ let path='',seed=i+19
+ for(let x=.5;x<128;){
+   seed=seed*16807%2147483647
+   const w=seed%3+1
+   for(let j=0;j<w&&x<128;j++,x++)path+='M'+x+' 0v1'
+   x+=1+(seed%5===0?2:0)
+ }
+ checkout.querySelector('path').setAttribute('d',path)
+ const scanStart=performance.now()
+ checkout.hidden=false
+ const line=checkout.querySelector('i')
+ const sweep=line.animate([{transform:'translateX(0)'},{transform:'translateX(calc(100% - 4px))'}],
+   {delay:95,duration:670,easing:'cubic-bezier(.34,0,.66,1)',fill:'both'})
+ const fade=checkout.animate([{opacity:0},{opacity:1,offset:.09},
+   {opacity:1,offset:.85},{opacity:0}],{duration:scanDuration,fill:'both'})
+ sweep.startTime=fade.startTime=scanStart
+ fade.onfinish=()=>{if(fade.playState==='finished')cancelScan()}
+}
 function startCheckout(i,x){
- const cold=!projectReady(i)
- const scan=animated&&cold ? .31 : 0
- Foley.drop(true,i,x,scan)
- return scan
+ scanProject(i)
+ Foley.drop(true,i,x,animated ? .44 : 0)
 }
 
 let waitStart=0,lastProject=-1
 function tick(now){
+ // Freeze the canvas behind the scrim until the label has faded out.
+ if(!checkout.hidden){requestAnimationFrame(tick);return}
  checkRequest(now)
  if(mode==='slip'&&!ensure('paper')){
    if(!block){block=true;waitStart=now}
@@ -4079,8 +4167,7 @@ function tick(now){
  else if(lastProject!==item&&hasFront(item)){
    lastProject=item
    prime(item,0)
-   if(item===7||item===8)prime(item,1)
-   if(item===8)prime(item,2)
+   // Other tabs load on intent so they don't compete with the selected one.
  }
  if(Pocket.active()){Pocket.render(now);requestAnimationFrame(tick);return}
  View.fit()
@@ -4088,7 +4175,7 @@ function tick(now){
  let dt=cl((now-last)*.001,0,.033);last=now
  let elapsed=(now-ts)/1000,b=(now-born)/1000
  if(mode==='slip'){showSlip(now,elapsed);requestAnimationFrame(tick);return}
- const flight=elapsed-scanTime
+ const flight=elapsed
  const picked=mode==='project',open=picked?1:mode==='drop'?(animated?sm((flight-.115)/.25):1):0
  if(mode==='staff'&&backdrop&&elapsed>.18){staffFrame(now,elapsed);requestAnimationFrame(tick);return}
  if(!picked){
@@ -4121,13 +4208,7 @@ function tick(now){
    View.held(item,blend(lastPose,View.pose(item,s.pos),out(elapsed/.29)));if(elapsed>.31)home()
   }else{
    let dst=[x,y+vib*19,s.fh*z,-10+vib*6]
-   if(drop&&scanTime&&flight<0){
-     const q=cl(elapsed/scanTime)
-     const pose=lastPose.slice()
-     pose[1]-=24*Math.sin(Math.PI*q)/View.sy
-     View.held(item,pose)
-     View.at(pose[0],pose[1],()=>scanBeam(c,pose[0],pose[1],Math.max(190,pose[2]*s.r*1.16),pose[2]*1.07,q))
-   }else View.held(item,picked?dst:blend(lastPose,dst,animated?out(flight/.165):1))
+   View.held(item,picked?dst:blend(lastPose,dst,animated?out(flight/.165):1))
    if(drop&&(!animated||flight>.365)){mode='project';recordView(item,now);Move.reset();Move.announce()}
   }
  }
@@ -4145,10 +4226,10 @@ const loading=document.getElementById('tip'),loadedPacks=new Set()
 const inFlight=new Map(),failures=new Map(),shelfBytes=2372148
 let block=false
 const resource=name=>'assets/mart/'+(name==='paper'?'':'browse/')+(name==='shelf'?'shelf-id':name)+'.bin'
-async function readPack(name,priority){
+async function readPack(name,priority,url){
  const pending=name==='shelf'&&firstShelf
  if(pending)firstShelf=null
- const res=(pending&&await pending)||await fetch(resource(name),{priority})
+ const res=(pending&&await pending)||await fetch(url,{priority})
  if(!res.ok)throw Error('Unavailable pack '+name+' ('+res.status+')')
  if(name!=='shelf'||!res.body?.getReader)return res.blob()
  const chunks=[],reader=res.body.getReader()
@@ -4161,11 +4242,17 @@ async function readPack(name,priority){
  }
  return new Blob(chunks)
 }
-async function unpack(name,priority){
- const pack=await readPack(name,priority)
+async function unpack(name,priority,attempt){
+ // Compact packs replace only the first WebP. On failure retry the original.
+ const light=compact&&covers.includes(name)&&attempt===0
+ const url=resource(light?'compact/'+name:name)
+ const pack=await readPack(name,priority,url)
  const assets=Object.entries(bank).filter(([k,v])=>k!=='layout'&&v[0]===name)
+ const delta=light?pack.size-Math.max(...assets.map(([,v])=>v[1]+v[2])):0
  let decoded=0
  const result=await Promise.all(assets.map(async ([key,[,offset,size,mime]])=>{
+   if(offset===0)size+=delta
+   else offset+=delta
    const im=new Image(),url=URL.createObjectURL(pack.slice(offset,offset+size,mime))
    try{
      im.src=url;await im.decode()
@@ -4177,7 +4264,7 @@ async function unpack(name,priority){
  loadedPacks.add(name)
 }
 async function fetchWithRetry(name,priority){
- for(let i=0;i<3;i++)try{await unpack(name,priority);return true}catch(error){
+ for(let i=0;i<3;i++)try{await unpack(name,priority,i);return true}catch(error){
    if(i===2){failures.set(name,error);return false}
    await new Promise(done=>setTimeout(done,300*(i+1)))
  }
@@ -4206,7 +4293,7 @@ function startShop(now){
  ready=true
  performance.mark('shop-ready')
  if(Pocket.active())Pocket.teach(now);else Merch.teach(now)
- load('coupons','auto')
+ // Shelf samples are fetched on intent, outside the critical startup path.
  Foley.prepare()
  cv.addEventListener('pointerdown',pointerdown);cv.addEventListener('pointermove',pointermove)
  cv.addEventListener('pointerup',pointerup);cv.addEventListener('pointercancel',e=>{if(e.pointerId===active){if(mode==='project'&&(item>=0))Move.up(true);else if(mode==='staff'||mode==='slip')releasePass();else if(!Merch.finishFinger(performance.now(),true))end(false,performance.now())}})
