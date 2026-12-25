@@ -186,7 +186,7 @@ body.device #preview #sfx{bottom:3.8%}
  </div>
 </div>
 </div>
-<div id="entrance" role="progressbar" aria-label="Opening SYW MART" aria-valuemin="0" aria-valuemax="100">
+<div id="entrance" role="progressbar" aria-label="Entering SYW MART" aria-valuemin="0" aria-valuemax="100">
  <div class="door left"><i class="rail"></i><i class="rail"></i></div><div class="door right"><i class="rail"></i><i class="rail"></i></div>
  <canvas id="scanTag" width="1950" height="1260" aria-hidden="true"></canvas>
 </div>
@@ -201,7 +201,7 @@ const Entrance=(()=>{
  const G='#172345',K='#111827',C='#fffdfa',Y='#ffdb16',R='#cc0e12',RED='#c51014'
  const face='Helvetica Neue",Helvetica,Arial,"Nimbus Sans',mono='Liberation Mono",Menlo,"Courier New'
  const origin=performance.now()
- let target=0,percent=0,start=null,done=null,last=origin,lastDraw=-1,previousFrame=-1
+ let target=0,percent=0,start=null,done=null,last=origin,lastDraw=-1,previousFrame=-1,frameId
  function save(){g.save()} function restore(){g.restore()}
 function trans(x,y,angle=0,scale=1,ys=scale){save();g.translate(x,y);if(angle)g.rotate(angle*rad);if(scale!==1||ys!==1)g.scale(scale,ys)}
 function shadow(blur,dx,dy,ink){g.shadowColor=ink;g.shadowBlur=blur;g.shadowOffsetX=dx;g.shadowOffsetY=dy}
@@ -276,8 +276,10 @@ function screw(x,y,r,theta=0){
      const laser=-407+814*percent
      clip(-410,-48,laser+411,179);barcode(-407,-39,814,152,K,660);restore()
      if(!opening){save();shadow(13,0,0,R);rect(laser-3,-57,7,188,R);restore()}
-     small('S Y W    0 0 0 8    2 0 2 6',-405,149,19,K)
-     label('Vibe Checking'+'.'.repeat(dots),-411,232,64,G,700,'left',-.053,face,492)
+     small('S Y W    2 0 2 6',-405,149,19,K)
+     // Keep the lettering steady as the trailing dots animate.
+     const width=label(root.getAttribute('aria-label'),-411,232,64,G,700,'left',-.053,face,452)
+     label('.'.repeat(dots),-411+width,232,64,G,700,'left',-.053,face,42)
      label(num+'%',410,232,110,G,700,'right',-.06,face,297)
      if(opening&&pop>.001)stamp(472,-251,305*pop,161*pop,15,G,Y,'OPEN','COME ON IN')
    }
@@ -291,13 +293,18 @@ function screw(x,y,r,theta=0){
        done(now);done=null;return
      }
    }
-   requestAnimationFrame(render)
+   frameId=requestAnimationFrame(render)
  }
  const clamp=x=>Math.max(0,Math.min(1,x))
  render(origin)
  return {
    scan(p){target=Math.max(target,Math.min(.99,p))},
-   reveal(fn){if(start!==null)return;done=fn;start=performance.now()}
+   reveal(fn){
+     if(start!==null)return
+     done=fn;start=performance.now()
+     // Paint 100% on the ready frame, even if the next frame arrives late.
+     cancelAnimationFrame(frameId);render(start)
+   }
  }
 })()
 
@@ -484,8 +491,39 @@ function pointerup(e){
  let click=Math.hypot(pre.x-pointer.x,pre.y-pointer.y)<13
  end(inside()||click,performance.now())
 }
+// The printed store mark and the browser tab share the same basket artwork.
+const storeIcon=new Image()
+let storeMark=null
+storeIcon.onload=()=>{storeMark=storeIcon}
+storeIcon.src=document.querySelector('link[rel="icon"]').href
+function promoSeal(ctx,x,y,r){
+ if(!storeMark)return
+ ctx.save();ctx.translate(x,y);ctx.scale(r,r)
+ ctx.beginPath()
+ for(let i=0;i<32;i++){
+   const a=i*Math.PI/16,d=i%2?.78:1
+   ctx.lineTo(d*Math.cos(a),d*Math.sin(a))
+ }
+ ctx.closePath();ctx.fillStyle='#c52419';ctx.fill()
+ ctx.beginPath();ctx.arc(0,0,.69,0,Math.PI*2);ctx.fillStyle='#fff9e7';ctx.fill()
+ ctx.drawImage(storeMark,-.51,-.48,1.02,1.02)
+ ctx.restore()
+}
 // Radians, milliseconds converted at the event boundary. The printed insert is 766 units wide.
 const Pendant=(()=>{
+ // Reflow the original printed name and slash on both the quick card and
+ // the full insert. Keep the logo under the plastic and its moving reflection.
+ function heading(ctx,img){
+   if(!storeMark)return
+   const src=img.insert||img.idCard,flat=!img.insert
+   const sx=src.width/(flat?858:766),sy=src.height/(flat?920:726)
+   const strip=(x,w,left,width)=>ctx.drawImage(src,(x+(flat?46:0))*sx,(flat?178:46)*sy,
+     w*sx,54*sy,left-383,107,width,54)
+   strip(30,24,30,82)
+   strip(56,144,110,144)
+   strip(220,50,249,50)
+   ctx.drawImage(storeMark,62-383,112,45,45)
+ }
  const {sin,cos,atan2,hypot,exp,abs,min,max}=Math, clamp=(x,l=0,h=1)=>min(h,max(l,x))
  const length=394,top=112, ease=x=>clamp(x)**2*(3-2*clamp(x))
  const rest=()=>({a:0,h:0,b:0,drop:0})
@@ -565,10 +603,9 @@ const Pendant=(()=>{
    ctx.save();if(cast){ctx.shadowColor="rgba(4,20,54,.34)";ctx.shadowOffsetX=10;ctx.shadowOffsetY=15;ctx.shadowBlur=19}
    ctx.drawImage(img.sleeve||img.idCard,-429,-71,858,920)
    ctx.restore()
-   if(img.sleeve){
-     ctx.drawImage(img.insert,-383,61,766,726)
-     ctx.drawImage(img.film,-394,50,788,748)
-   }
+   if(img.sleeve)ctx.drawImage(img.insert,-383,61,766,726)
+   heading(ctx,img)
+   if(img.sleeve)ctx.drawImage(img.film,-394,50,788,748)
    // A moving strip light, reflected by the plastic as its normal changes.
    ctx.save();ctx.beginPath();ctx.roundRect(-410,-52,820,877,48);ctx.clip()
    let u=235-1370*r+220*p.b-1.05*p.h+.31*p.drop
@@ -3348,8 +3385,14 @@ const Merch=(()=>{
    if(!(coupon>=5&&i===above(coupon)&&alpha>0))labelFlap(i,now,s,f)
    if((i===0||i===8)&&!pulled){
      const v=1+.12*heat[i]+.15*wig,z=i===0?1:-1
-     let side=i===0?121:127
-     draw(i===0?'a':'b',s.x+(i===0?147:132)+z*heat[i]*7,s.y-(i===0?257:241)-heat[i]*24,side*v,side*v,z*(wig*17-heat[i]*4))
+     const side=i===0?121:127
+     c.save();c.translate(s.x+(i===0?147:132)+z*heat[i]*7,s.y-(i===0?257:241)-heat[i]*24)
+     c.rotate(z*(wig*17-heat[i]*4)*rad);c.scale(v,v)
+     c.drawImage(i===0?images.a:images.b,-side/2,-side/2,side,side)
+     if(i===0&&storeMark){
+       c.rotate(-11*rad);c.drawImage(storeMark,-9.5,-41,19,19)
+     }
+     c.restore()
    }
  }
  function samples(id,sec){
@@ -3417,6 +3460,7 @@ const Merch=(()=>{
      c.drawImage(stock,0,510,940,62,-29,61+lowerSlip.window,470,height-84-lowerSlip.window)
      c.drawImage(stock,0,570,940,106,-29,height-24,470,53)
    }
+   promoSeal(c,309,33,23)
    samples(i,age)
    logotype('#0'+(i+1),398,46,34,blue,62,'right',true)
    logotype(s.label,16,dir===1?273:railY-lowerSlip.top+18,dir===1?26:28,blue,378)
@@ -3735,7 +3779,8 @@ const Pocket=(()=>{
    const a=animated?out((t-since)/230):1
    const y=(head+foot)*.5
    rot(201,y,-4+5*(1-a));g.scale(.92+.08*a,.92+.08*a);g.save();shadow(8);box(-165,-155,330,310,yellow,4);g.restore()
-   txt('FREE SAMPLE',-149,-121,29,red);txt('#'+two(pinned+1),147,-122,23,navy,80,'right',mono)
+   txt('FREE SAMPLE',-149,-121,29,red,199);promoSeal(g,77,-131,20)
+   txt('#'+two(pinned+1),147,-122,23,navy,80,'right',mono)
    piece(cv,12,61,388,pinned===0?171:pinned>=5?207:171,-149,-106,298,158)
    txt(defs[pinned].label,0,86,24,navy,291,'center');tag(-100,98,200,43,'Open project ↗','',false,2,20)
    g.restore();spot(0,head,402,foot-head,'unpin');spot(31,y-149,340,314,'openpin')
