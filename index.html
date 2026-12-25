@@ -4,60 +4,20 @@
 <link rel="icon" href="assets/syw-market.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="canonical" href="https://ninawoo8833-create.github.io/SYW/">
-<link rel="preload" href="assets/mart/browse/door.webp" as="image">
-<script>let firstShelf=fetch('assets/mart/browse/shelf-id.bin',{priority:'high'}).catch(()=>null)</script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#170e13;display:grid;place-items:center;min-height:100dvh}canvas{width:min(100vw,177.77778dvh);height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}canvas:focus{outline:none}#tip{font:18px Arial;color:#faf7e8;position:absolute;pointer-events:none}
-#preview{position:relative;line-height:0}
-#sfx{cursor:pointer;position:absolute;left:0;bottom:0;display:grid;place-items:center;min-width:32px;width:4.25%;aspect-ratio:1;border:none;box-shadow:inset -1px 0 0 #94201d77,inset 0 1px 0 #ad1014;background:#fffbef;color:#bb0c15;padding:0;touch-action:manipulation}
-#sfx svg{width:53%;height:auto;display:block}
-#sfx[aria-pressed=true] .quiet,#sfx[aria-pressed=false] .waves{display:none}
-#sfx[aria-pressed=false]{color:#343f51}
-#sfx:hover{background:#ffdb1b;color:#121f38}
-#sfx:focus-visible{outline:3px solid #f5ad16;outline-offset:-4px}
-#sfx:active svg{transform:scale(.86)}
-#sfx[data-mode=panel]{color:#fffdf6;background:#15223e;left:0.7%;bottom:1.35%;width:3.65%;border-radius:52%;box-shadow:0 2px 5px #16244244}
-#sfx[data-mode=panel]:hover{color:#ffda16}
-
-html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#860913}
-body{display:grid;place-items:center;min-height:0}
-#tip{z-index:3;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
-#preview{width:100vw;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#860913}
-#preview canvas{display:block;width:100%;height:100%;touch-action:none}
-#sfx[data-mode=shelf]{width:4.27%;height:7.72%;aspect-ratio:auto;min-width:0}
-#sfx[data-mode=shelf] svg{width:53%;height:53%}
-#sfx[data-mode=panel]{width:min(3.65%,6.48vh)}
-#preview:fullscreen{width:100%;height:100%}
-#preview:-webkit-full-screen{width:100%;height:100%}
-@media(max-aspect-ratio: 11/10){
- body{background:#170e13}
- #preview{width:100vw;height:56.25vw}
- #preview:fullscreen{width:100vw;height:56.25vw;margin:auto}
-}
-
-#preview #phone{display:none;touch-action:none;outline:none;-webkit-touch-callout:none;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
-body.portrait #preview{width:100vw;height:100vh;height:100dvh}
-body.portrait #preview canvas:first-child{display:none}
-body.portrait #preview #phone{display:block;cursor:pointer}
-body.portrait #preview #sfx{bottom:calc(env(safe-area-inset-bottom,0px) + 1.1%);width:9%;height:auto;aspect-ratio:1;min-width:0;left:2%;border-radius:50%;color:#fffdf3;background:#14274a}
-body.portrait #preview #sfx svg{width:54%;height:54%}
-body.device{background:#202126}
-body.device #preview{width:min(100vw,45.995dvh);height:min(217.413vw,100dvh);border-radius:min(5dvh,11vw);box-shadow:0 0 0 3px #5b5c61,0 0 0 6px #070808,0 10px 40px #0008}
-body.device #preview #sfx{bottom:3.8%}
-
-#tip{white-space:nowrap;background:#fffdf1;border-top:3px solid #e6151e;border-bottom:3px solid #e6151e;color:#151d38;padding:13px 19px;font:bold 15px Helvetica,Arial,sans-serif;box-shadow:0 0 0 4px #fffdf1,1px 5px 12px #0006;transform:translate(-50%,-50%) rotate(-3deg)}
- #tip[hidden]{display:none}
-#entrance{position:fixed;inset:0;z-index:5;overflow:hidden;isolation:isolate;touch-action:none;pointer-events:auto}
+html{background:#bd0608}
+#entrance{position:fixed;inset:0;z-index:5;overflow:hidden;isolation:isolate;touch-action:none;pointer-events:auto;visibility:hidden}
 #entrance .door{
  --tile:min(2.55vh,3.8vw);--tile:min(2.55dvh,3.8vw);
  --trim:calc(.56 * var(--tile));--screw:calc(.88 * var(--tile));
  position:absolute;inset-block:0;width:calc(50% + 1px);overflow:hidden;
- background:#bd0809;box-shadow:0 0 26px #0008
+ background:radial-gradient(ellipse 105% 78% at 28% 57%,#c90504 0%,#c20404 55%,#b60507 100%);
+ box-shadow:0 0 26px #0008
 }
-/* Only the plain lacquer inside the baked artwork is used as a texture. */
-#entrance .door::before{
- content:"";position:absolute;inset:-14% -6% -14% min(-3.5%, -3.2dvh);
- background:url('assets/mart/browse/door.webp') no-repeat left 87% / cover
+#entrance .gloss{
+ position:absolute;left:0;bottom:0;display:block;
+ width:max(52vh,23vw);height:max(40vh,17.69vw);
+ width:max(52dvh,23vw);height:max(40dvh,17.69vw)
 }
 #entrance .door::after{
  content:"";position:absolute;inset:0 auto 0 0;width:var(--trim);
@@ -72,122 +32,25 @@ body.device #preview #sfx{bottom:3.8%}
 #entrance .rail:last-child{top:auto;bottom:calc(1.9 * var(--tile))}
 #entrance .rail::before,#entrance .rail::after{
  content:"";position:absolute;top:calc(-1.54 * var(--tile));width:var(--screw);height:var(--screw);border-radius:50%;
- background:#aba5a2 url('assets/mart/browse/door.webp') no-repeat 2.21% .8% / 1745% 5400%;
- box-shadow:0 1px 1px #fff7,0 -1px 2px #440109db,inset 0 0 0 1px #30081247
+ background:
+  linear-gradient(90deg,#160e0c,#2f2120 70%,#695547) center/15% 58% no-repeat,
+  linear-gradient(#180e0d,#312321 76%,#86756d) center/58% 15% no-repeat,
+  radial-gradient(circle,transparent 38%,#ffffed5e 54%,#473c37 60%,#cec0ad 63%,#322422 70%),
+  conic-gradient(from 15deg,#534b45,#f8edde 19%,#92887d 28%,#fffcef 41%,#74665c 57%,#291e1c 75%,#958d84 91%,#534b45);
+ box-shadow:0 1px 1px #fff8,0 -1px 2px #440109db,inset 0 0 0 1px #30081247
 }
 #entrance .rail::before{left:calc(.46 * var(--tile));transform:rotate(-24deg)}
 #entrance .rail::after{right:calc(.58 * var(--tile));transform:rotate(33deg)}
 #entrance .rail:last-child::before,#entrance .rail:last-child::after{top:calc(2.66 * var(--tile))}
 #entrance .left{right:50%;transform:scaleX(-1)}
 #entrance .right{left:50%}
-#entrance canvas{position:absolute;top:50%;left:50%;width:min(68vw,117vh);height:auto;transform:translate(-50%,-50%) rotate(-4deg);pointer-events:none}
+#entrance #scanTag{position:absolute;top:50%;left:50%;width:min(68vw,117vh);height:auto;display:block;transform:translate(-50%,-50%) rotate(-4deg);pointer-events:none}
 @media(max-aspect-ratio: 11/10){
- #entrance canvas{width:100vw}
+ #entrance #scanTag{width:100vw}
 }
-#tip{z-index:6;position:fixed;margin:0}
-/* Center the printed panel over the current shelf or receipt. */
-#checkout{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgb(5 6 10 / 65%);touch-action:none;cursor:progress}
-#checkout[hidden]{display:none}
-#checkout .print{font:700 min(4vw,2.85dvh,16px)/1.08 'Helvetica Neue',Arial,sans-serif;width:18em;padding:.45em .52em .5em;background:#fffef9;color:#0b0b0b;border:.14em solid;outline:.28em solid #fffef9;box-shadow:0 .65em 2.7em #0006}
-#checkout header,#checkout footer,#checkout .recipe div,#checkout .count{display:flex;justify-content:space-between;align-items:baseline}
-#checkout header{font-size:.88em;padding:.1em 0 .35em;border-bottom:1px solid}
-#checkout .print>svg{display:block;width:100%;height:auto;fill:currentColor}
-#checkout .count{font-size:1.65em;font-weight:1000;letter-spacing:-.05em;border-top:.31em solid;border-bottom:.15em solid;padding:.08em 0}
-#checkout .count small{font-size:.58em;letter-spacing:-.025em}
-#checkout .recipe{border-bottom:.5em solid}
-#checkout .recipe div{padding:.32em 0;letter-spacing:-.025em}
-#checkout .recipe div+div{border-top:1px solid}
-#checkout .recipe span{font-weight:400}
-#checkout .bars{height:3.6em;position:relative;margin:.7em .12em .46em}
-#checkout .bars svg{width:100%;height:100%;display:block}
-#checkout i{position:absolute;top:-8%;height:116%;width:100%;left:0}
-#checkout i::before{content:"";display:block;width:4px;height:100%;background:#e7101b;box-shadow:0 0 9px #f32}
-#checkout footer{font:700 .73em/1 Menlo,monospace;letter-spacing:.06em}
-#checkout footer output{font-size:1.16em;letter-spacing:.04em}
-#checkout footer span{letter-spacing:.12em}
-/* Live content follows the printed sheet’s transform. Only the demo and its tickets receive input. */
-#study{position:absolute;top:0;left:0;z-index:2;transform-origin:0 0;pointer-events:none;color:#fffef3;font:500 31px/1.16 "Nimbus Sans",Helvetica,Arial,sans-serif;letter-spacing:-.022em;overflow:hidden}
-#study[hidden],#study .sample-window iframe[hidden]{display:none}
-#study .sample-window{position:absolute;pointer-events:auto;top:150px;left:48px;width:390px;height:646px}
-#study .sample-window iframe{border:0;display:block;transform-origin:0 0}
-#study,#study.wide .sample-window{overflow:clip}
-#study .device{position:absolute;left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%);isolation:isolate;width:406px;height:796px;padding:9px;border-radius:41px;background:linear-gradient(120deg,#3e3e42,#090a0b 21%,#111315 77%,#26272a);box-shadow:0 26px 40px -15px #24101e5e,0 8px 16px -7px #22101c77,inset 0 0 0 1px #232328,inset 0 0 0 2px #d5d1ca,inset 0 0 0 3px #77797c,inset 0 0 0 5px #101112}
-#study .device:before{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:53px;height:3px;border-radius:10px;box-shadow:inset 0 1px 1px black,0 1px 0 #ffffff1a;background:#17191b}
-#study .device:after{content:"";position:absolute;left:-2px;top:23%;width:2px;height:47px;background:#575456;box-shadow:0 58px #575456;border-radius:2px 0 0 2px}
-#study .screen{position:relative;overflow:hidden;width:100%;height:100%;border-radius:32px;background:#fff9e8;isolation:isolate}
-#study .screen iframe{display:block;inset:0;width:100%;height:100%;border-radius:inherit;transform:none}
-#study .caption{position:absolute;left:476px;top:153px;width:642px}
-#study .byline{font:700 23px/1.3 "Courier New",monospace;letter-spacing:0}
-#study h2{margin:18px 0 8px;font:700 72px/1.04 Helvetica,Arial,sans-serif;letter-spacing:-.046em}
-#study p{margin:0}
-#study .hook{width:93%;font-size:35px;line-height:1.1;text-wrap:balance}
-#study nav{display:flex;gap:16px;margin:44px 0 40px}
-#study button{position:relative;flex:1 1 0;border:0;min-height:73px;padding:12px 4px;font:700 27px/1.02 Helvetica,Arial,sans-serif;letter-spacing:-.035em;white-space:nowrap;box-shadow:3px 5px 8px #03142c52;cursor:pointer;pointer-events:auto;color:#121b2f;background:linear-gradient(transparent 5px,#bf0d14 5px 8px,transparent 8px calc(100% - 8px),#bf0d14 calc(100% - 8px) calc(100% - 5px),transparent calc(100% - 5px)) #fffef3;transform:rotate(-1.4deg);transition:transform .18s ease;touch-action:manipulation}
-#study button:nth-child(2){transform:rotate(1.4deg)}
-#study button[aria-pressed=true]{background-color:#ffdb15}
-#study button:hover,#study button:focus-visible{transform:translateY(-4px)}
-#study button:focus-visible{outline:3px solid white;outline-offset:4px}
-#study .decision{visibility:hidden;opacity:0;border-top:2px solid #fffef37d;padding-top:23px}
-#study .decision.show{visibility:visible;opacity:1;transition:opacity .46s ease-in-out}
-#study .decision strong{display:block;margin-bottom:12px;font-size:36px;line-height:1.06;letter-spacing:-.034em;color:#ffdf24}
-#study .decision p{font-size:30px;line-height:1.16;text-wrap:pretty}
-#study .local{margin-top:21px;font:500 21px/1.3 Helvetica,Arial,sans-serif;letter-spacing:0}
-#study.wide .sample-window{top:157px;left:43px;width:684px;height:634px;overflow:clip;background:#fffef3;outline:6px solid #fffef3;box-shadow:3px 8px 12px #00133b40}
-#study.wide .caption{left:766px;width:362px;top:217px}
-#study.wide h2{font-size:50px;white-space:nowrap;margin:0}
-#study.wide .byline,#study.wide .hook{display:none}
-#study.wide nav{margin:24px 0;gap:13px;flex-direction:column}
-#study.wide button{flex-basis:auto;min-height:61px}
-#study.wide .decision{padding-top:16px}
-#study.wide .decision strong{font-size:30px}
-#study.wide .decision p{font-size:24px;line-height:1.14}
-#study.wide .local{font-size:17px;margin-top:13px}
-#study.small .caption{inset:0;width:auto}
-#study.small h2,#study.small .byline,#study.small .local{display:none}
-#study.small .sample-window{left:21px;top:0;width:218px;height:calc(100% - 153px)}
-#study.small .hook{position:absolute;top:calc((100% - 153px)*.5 - 145px);left:248px;width:127px;font-size:18px;line-height:1.1}
-#study.small nav{margin:0;position:absolute;top:calc((100% - 153px)*.5 - 24px);left:246px;width:129px;flex-direction:column;gap:10px}
-#study.small button{font-size:16px;min-height:46px;flex-basis:auto}
-#study.small .decision{position:absolute;top:calc(100% - 142px);left:27px;width:348px;padding-top:11px;border-top-width:1px}
-#study.small .decision strong{font-size:19px;margin:0 0 6px}
-#study.small .decision p{font-size:15px;line-height:1.2}
-#study.small.wide .sample-window{left:28px;top:4px;width:346px;height:calc(100% - 222px);outline-width:3px}
-#study.small.wide nav{top:calc(100% - 202px);flex-direction:row;left:28px;width:346px}
-#study.small.wide button{flex:1 1 0}
-@media(prefers-reduced-motion:reduce){#study .decision.show,#study button{transition:none}}
 </style>
-<div id="tip" role="status" hidden></div><div id="preview"><canvas width="1920" height="1080" tabindex="0" aria-label="将货架上的商品拖到出现的购物篮中查看项目，也可以按数字键 1 至 9，按 Esc 返回，按 I 查看和拖动员工工牌，按 P 打印已浏览项目，按 S 保存小票，按 M 切换音效，按 F 切换全屏。停留或长按查看试吃券，点店招或按 R 看店员推荐，点黄牌或按 H 演示拖放。"></canvas><canvas id="phone" width="804" height="1748" tabindex="0" aria-label="左右滑动浏览货架，点按或拖入下方购物篮查看，长按试吃。"></canvas><button type="button" id="sfx" title="关闭音效 (M)" aria-label="音效" aria-keyshortcuts="M" aria-pressed="true">
-  <svg viewBox="0 0 32 32" aria-hidden="true">
-    <path fill="currentColor" d="M2 11H8L16 4V28L8 21H2Z"/>
-    <g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
-      <path class="waves" d="M20 10Q25 16 20 22 M24 5Q33 16 24 27"/>
-      <path class="quiet" d="M21 12l8 8m0-8-8 8"/>
-    </g>
-  </svg>
-</button>
-<section id="study" hidden lang="en" aria-labelledby="study-title">
- <div class="sample-window"></div>
- <div class="caption"><div class="byline"></div><h2 id="study-title"></h2><p class="hook"></p>
-   <nav aria-label="Try the interactions"></nav>
-   <div class="decision" aria-live="polite"><strong></strong><p></p><div class="local" lang="zh-CN"></div></div>
- </div>
-</section>
-<div id="checkout" hidden role="status" lang="en">
- <div class="print">
-  <header><strong>SYW MART®</strong><span></span></header>
-  <!-- Fit the word to the label even when the system substitutes a wider font. -->
-  <svg viewBox="0 0 268 62" role="img" aria-label="Ingredients">
-   <text x="1" y="47" font-size="52" font-weight="800" letter-spacing="-2" textLength="263" lengthAdjust="spacingAndGlyphs">Ingredients</text>
-  </svg>
-  <div class="count"><small>Project</small><strong></strong></div>
-  <div class="recipe"></div>
-  <div class="bars" aria-hidden="true"><svg viewBox="0 0 128 1" preserveAspectRatio="none"><path stroke="currentColor"/></svg><i></i></div>
-  <footer><output></output><span>SCANNING</span></footer>
- </div>
-</div>
-</div>
 <div id="entrance" role="progressbar" aria-label="Entering SYW MART" aria-valuemin="0" aria-valuemax="100">
- <div class="door left"><i class="rail"></i><i class="rail"></i></div><div class="door right"><i class="rail"></i><i class="rail"></i></div>
+ <div class="door left"><canvas class="gloss" width="780" height="600" aria-hidden="true"></canvas><i class="rail"></i><i class="rail"></i></div><div class="door right"><canvas class="gloss" width="780" height="600" aria-hidden="true"></canvas><i class="rail"></i><i class="rail"></i></div>
  <canvas id="scanTag" width="1950" height="1260" aria-hidden="true"></canvas>
 </div>
 <script>
@@ -296,7 +159,40 @@ function screw(x,y,r,theta=0){
    frameId=requestAnimationFrame(render)
  }
  const clamp=x=>Math.max(0,Math.min(1,x))
+ // Paint the reflected strip lights once. The two doors share one grain field.
+ function lacquer(){
+   const [left,right]=root.querySelectorAll('.gloss')
+   const w=left.width,h=left.height
+   const ctx=left.getContext('2d'),img=ctx.createImageData(w,h)
+   const grain=new Float32Array(w*4)
+   let seed=27
+   for(let i=0;i<grain.length;i++){
+     seed=(Math.imul(1664525,seed)+1013904223)>>>0
+     grain[i]=seed/4294967296-.5
+   }
+   for(let y=0;y<h;y++){
+     const offset=(y*137)%w
+     for(let x=0;x<w;x++){
+       const i=x+y*w,k=x+offset+4
+       seed=(Math.imul(1664525,seed)+1013904223)>>>0
+       const a=seed/4294967296-.5,b=grain[k]+grain[k+1]+grain[k+2]
+       const n=grain[k+3]+grain[k+4]+grain[k+5]+grain[k+6]
+       const first=x<394
+       const dx=x-(first?252:552)+y*.032+16*a+24*b+19*n
+       const dy=Math.max(0,(first?184:409)-y+45*grain[k+w]+26*b)
+       const d=(dx*dx+dy*dy)/2000
+       const falloff=1/(1+d*d)+.085/(1+d*.22)
+       const p=4*i
+       img.data[p]=255;img.data[p+1]=247;img.data[p+2]=236
+       img.data[p+3]=Math.min(249,falloff*(225+73*a))
+     }
+   }
+   ctx.putImageData(img,0,0)
+   right.getContext('2d').drawImage(left,0,0)
+ }
+ lacquer()
  render(origin)
+ root.style.visibility="visible"
  return {
    scan(p){target=Math.max(target,Math.min(.99,p))},
    reveal(fn){
@@ -309,10 +205,155 @@ function screw(x,y,r,theta=0){
 })()
 
 </script>
+<script>let firstShelf=fetch('assets/mart/browse/shelf-id.bin',{priority:'high'}).catch(()=>null)</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#170e13;display:grid;place-items:center;min-height:100dvh}canvas{width:min(100vw,177.77778dvh);height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}canvas:focus{outline:none}#tip{font:18px Arial;color:#faf7e8;position:absolute;pointer-events:none}
+#preview{position:relative;line-height:0}
+#sfx{cursor:pointer;position:absolute;left:0;bottom:0;display:grid;place-items:center;min-width:32px;width:4.25%;aspect-ratio:1;border:none;box-shadow:inset -1px 0 0 #94201d77,inset 0 1px 0 #ad1014;background:#fffbef;color:#bb0c15;padding:0;touch-action:manipulation}
+#sfx svg{width:53%;height:auto;display:block}
+#sfx[aria-pressed=true] .quiet,#sfx[aria-pressed=false] .waves{display:none}
+#sfx[aria-pressed=false]{color:#343f51}
+#sfx:hover{background:#ffdb1b;color:#121f38}
+#sfx:focus-visible{outline:3px solid #f5ad16;outline-offset:-4px}
+#sfx:active svg{transform:scale(.86)}
+#sfx[data-mode=panel]{color:#fffdf6;background:#15223e;left:0.7%;bottom:1.35%;width:3.65%;border-radius:52%;box-shadow:0 2px 5px #16244244}
+#sfx[data-mode=panel]:hover{color:#ffda16}
+
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#860913}
+body{display:grid;place-items:center;min-height:0}
+#tip{z-index:3;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#preview{width:100vw;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#860913}
+#preview canvas{display:block;width:100%;height:100%;touch-action:none}
+#sfx[data-mode=shelf]{width:4.27%;height:7.72%;aspect-ratio:auto;min-width:0}
+#sfx[data-mode=shelf] svg{width:53%;height:53%}
+#sfx[data-mode=panel]{width:min(3.65%,6.48vh)}
+#preview:fullscreen{width:100%;height:100%}
+#preview:-webkit-full-screen{width:100%;height:100%}
+@media(max-aspect-ratio: 11/10){
+ body{background:#170e13}
+ #preview{width:100vw;height:56.25vw}
+ #preview:fullscreen{width:100vw;height:56.25vw;margin:auto}
+}
+
+#preview #phone{display:none;touch-action:none;outline:none;-webkit-touch-callout:none;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+body.portrait #preview{width:100vw;height:100vh;height:100dvh}
+body.portrait #preview canvas:first-child{display:none}
+body.portrait #preview #phone{display:block;cursor:pointer}
+body.portrait #preview #sfx{bottom:calc(env(safe-area-inset-bottom,0px) + 1.1%);width:9%;height:auto;aspect-ratio:1;min-width:0;left:2%;border-radius:50%;color:#fffdf3;background:#14274a}
+body.portrait #preview #sfx svg{width:54%;height:54%}
+body.device{background:#202126}
+body.device #preview{width:min(100vw,45.995dvh);height:min(217.413vw,100dvh);border-radius:min(5dvh,11vw);box-shadow:0 0 0 3px #5b5c61,0 0 0 6px #070808,0 10px 40px #0008}
+body.device #preview #sfx{bottom:3.8%}
+
+#tip{white-space:nowrap;background:#fffdf1;border-top:3px solid #e6151e;border-bottom:3px solid #e6151e;color:#151d38;padding:13px 19px;font:bold 15px Helvetica,Arial,sans-serif;box-shadow:0 0 0 4px #fffdf1,1px 5px 12px #0006;transform:translate(-50%,-50%) rotate(-3deg)}
+ #tip[hidden]{display:none}
+#tip{z-index:6;position:fixed;margin:0}
+/* Center the printed panel over the current shelf or receipt. */
+#checkout{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgb(5 6 10 / 65%);touch-action:none;cursor:progress}
+#checkout[hidden]{display:none}
+#checkout .print{font:700 min(4vw,2.85dvh,16px)/1.08 'Helvetica Neue',Arial,sans-serif;width:18em;padding:.45em .52em .5em;background:#fffef9;color:#0b0b0b;border:.14em solid;outline:.28em solid #fffef9;box-shadow:0 .65em 2.7em #0006}
+#checkout header,#checkout footer,#checkout .recipe div,#checkout .count{display:flex;justify-content:space-between;align-items:baseline}
+#checkout header{font-size:.88em;padding:.1em 0 .35em;border-bottom:1px solid}
+#checkout .print>svg{display:block;width:100%;height:auto;fill:currentColor}
+#checkout .count{font-size:1.65em;font-weight:1000;letter-spacing:-.05em;border-top:.31em solid;border-bottom:.15em solid;padding:.08em 0}
+#checkout .count small{font-size:.58em;letter-spacing:-.025em}
+#checkout .recipe{border-bottom:.5em solid}
+#checkout .recipe div{padding:.32em 0;letter-spacing:-.025em}
+#checkout .recipe div+div{border-top:1px solid}
+#checkout .recipe span{font-weight:400}
+#checkout .bars{height:3.6em;position:relative;margin:.7em .12em .46em}
+#checkout .bars svg{width:100%;height:100%;display:block}
+#checkout i{position:absolute;top:-8%;height:116%;width:100%;left:0}
+#checkout i::before{content:"";display:block;width:4px;height:100%;background:#e7101b;box-shadow:0 0 9px #f32}
+#checkout footer{font:700 .73em/1 Menlo,monospace;letter-spacing:.06em}
+#checkout footer output{font-size:1.16em;letter-spacing:.04em}
+#checkout footer span{letter-spacing:.12em}
+/* Live content follows the printed sheet’s transform. Only the demo and its tickets receive input. */
+#study{position:absolute;top:0;left:0;z-index:2;transform-origin:0 0;pointer-events:none;color:#fffef3;font:500 31px/1.16 "Nimbus Sans",Helvetica,Arial,sans-serif;letter-spacing:-.022em;overflow:hidden}
+#study[hidden],#study .sample-window iframe[hidden]{display:none}
+#study .sample-window{position:absolute;pointer-events:auto;top:150px;left:48px;width:390px;height:646px}
+#study .sample-window iframe{border:0;display:block;transform-origin:0 0}
+#study,#study.wide .sample-window{overflow:clip}
+#study .device{position:absolute;left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%);isolation:isolate;width:406px;height:796px;padding:9px;border-radius:41px;background:linear-gradient(120deg,#3e3e42,#090a0b 21%,#111315 77%,#26272a);box-shadow:0 26px 40px -15px #24101e5e,0 8px 16px -7px #22101c77,inset 0 0 0 1px #232328,inset 0 0 0 2px #d5d1ca,inset 0 0 0 3px #77797c,inset 0 0 0 5px #101112}
+#study .device:before{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:53px;height:3px;border-radius:10px;box-shadow:inset 0 1px 1px black,0 1px 0 #ffffff1a;background:#17191b}
+#study .device:after{content:"";position:absolute;left:-2px;top:23%;width:2px;height:47px;background:#575456;box-shadow:0 58px #575456;border-radius:2px 0 0 2px}
+#study .screen{position:relative;overflow:hidden;width:100%;height:100%;border-radius:32px;background:#fff9e8;isolation:isolate}
+#study .screen iframe{display:block;inset:0;width:100%;height:100%;border-radius:inherit;transform:none}
+#study .caption{position:absolute;left:476px;top:153px;width:642px}
+#study .byline{font:700 23px/1.3 "Courier New",monospace;letter-spacing:0}
+#study h2{margin:18px 0 8px;font:700 72px/1.04 Helvetica,Arial,sans-serif;letter-spacing:-.046em}
+#study p{margin:0}
+#study .hook{width:93%;font-size:35px;line-height:1.1;text-wrap:balance}
+#study nav{display:flex;gap:16px;margin:44px 0 40px}
+#study button{position:relative;flex:1 1 0;border:0;min-height:73px;padding:12px 4px;font:700 27px/1.02 Helvetica,Arial,sans-serif;letter-spacing:-.035em;white-space:nowrap;box-shadow:3px 5px 8px #03142c52;cursor:pointer;pointer-events:auto;color:#121b2f;background:linear-gradient(transparent 5px,#bf0d14 5px 8px,transparent 8px calc(100% - 8px),#bf0d14 calc(100% - 8px) calc(100% - 5px),transparent calc(100% - 5px)) #fffef3;transform:rotate(-1.4deg);transition:transform .18s ease;touch-action:manipulation}
+#study button:nth-child(2){transform:rotate(1.4deg)}
+#study button[aria-pressed=true]{background-color:#ffdb15}
+#study button:hover,#study button:focus-visible{transform:translateY(-4px)}
+#study button:focus-visible{outline:3px solid white;outline-offset:4px}
+#study .decision{visibility:hidden;opacity:0;border-top:2px solid #fffef37d;padding-top:23px}
+#study .decision.show{visibility:visible;opacity:1;transition:opacity .46s ease-in-out}
+#study .decision strong{display:block;margin-bottom:12px;font-size:36px;line-height:1.06;letter-spacing:-.034em;color:#ffdf24}
+#study .decision p{font-size:30px;line-height:1.16;text-wrap:pretty}
+#study .local{margin-top:21px;font:500 21px/1.3 Helvetica,Arial,sans-serif;letter-spacing:0}
+#study.wide .sample-window{top:157px;left:43px;width:684px;height:634px;overflow:clip;background:#fffef3;outline:6px solid #fffef3;box-shadow:3px 8px 12px #00133b40}
+#study.wide .caption{left:766px;width:362px;top:217px}
+#study.wide h2{font-size:50px;white-space:nowrap;margin:0}
+#study.wide .byline,#study.wide .hook{display:none}
+#study.wide nav{margin:24px 0;gap:13px;flex-direction:column}
+#study.wide button{flex-basis:auto;min-height:61px}
+#study.wide .decision{padding-top:16px}
+#study.wide .decision strong{font-size:30px}
+#study.wide .decision p{font-size:24px;line-height:1.14}
+#study.wide .local{font-size:17px;margin-top:13px}
+#study.small .caption{inset:0;width:auto}
+#study.small h2,#study.small .byline,#study.small .local{display:none}
+#study.small .sample-window{left:21px;top:0;width:218px;height:calc(100% - 153px)}
+#study.small .hook{position:absolute;top:calc((100% - 153px)*.5 - 145px);left:248px;width:127px;font-size:18px;line-height:1.1}
+#study.small nav{margin:0;position:absolute;top:calc((100% - 153px)*.5 - 24px);left:246px;width:129px;flex-direction:column;gap:10px}
+#study.small button{font-size:16px;min-height:46px;flex-basis:auto}
+#study.small .decision{position:absolute;top:calc(100% - 142px);left:27px;width:348px;padding-top:11px;border-top-width:1px}
+#study.small .decision strong{font-size:19px;margin:0 0 6px}
+#study.small .decision p{font-size:15px;line-height:1.2}
+#study.small.wide .sample-window{left:28px;top:4px;width:346px;height:calc(100% - 222px);outline-width:3px}
+#study.small.wide nav{top:calc(100% - 202px);flex-direction:row;left:28px;width:346px}
+#study.small.wide button{flex:1 1 0}
+@media(prefers-reduced-motion:reduce){#study .decision.show,#study button{transition:none}}
+</style>
+<div id="tip" role="status" hidden></div><div id="preview"><canvas width="1920" height="1080" tabindex="0" aria-label="将货架上的商品拖到出现的购物篮中查看项目，也可以按数字键 1 至 9，按 Esc 返回，按 I 查看和拖动员工工牌，按 P 打印已浏览项目，按 S 保存小票，按 M 切换音效，按 F 切换全屏。停留或长按查看试吃券，点店招或按 R 看店员推荐，点黄牌或按 H 演示拖放。"></canvas><canvas id="phone" width="804" height="1748" tabindex="0" aria-label="左右滑动浏览货架，点按或拖入下方购物篮查看，长按试吃。"></canvas><button type="button" id="sfx" title="关闭音效 (M)" aria-label="音效" aria-keyshortcuts="M" aria-pressed="true">
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path fill="currentColor" d="M2 11H8L16 4V28L8 21H2Z"/>
+    <g fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
+      <path class="waves" d="M20 10Q25 16 20 22 M24 5Q33 16 24 27"/>
+      <path class="quiet" d="M21 12l8 8m0-8-8 8"/>
+    </g>
+  </svg>
+</button>
+<section id="study" hidden lang="en" aria-labelledby="study-title">
+ <div class="sample-window"></div>
+ <div class="caption"><div class="byline"></div><h2 id="study-title"></h2><p class="hook"></p>
+   <nav aria-label="Try the interactions"></nav>
+   <div class="decision" aria-live="polite"><strong></strong><p></p><div class="local" lang="zh-CN"></div></div>
+ </div>
+</section>
+<div id="checkout" hidden role="status" lang="en">
+ <div class="print">
+  <header><strong>SYW MART®</strong><span></span></header>
+  <!-- Fit the word to the label even when the system substitutes a wider font. -->
+  <svg viewBox="0 0 268 62" role="img" aria-label="Ingredients">
+   <text x="1" y="47" font-size="52" font-weight="800" letter-spacing="-2" textLength="263" lengthAdjust="spacingAndGlyphs">Ingredients</text>
+  </svg>
+  <div class="count"><small>Project</small><strong></strong></div>
+  <div class="recipe"></div>
+  <div class="bars" aria-hidden="true"><svg viewBox="0 0 128 1" preserveAspectRatio="none"><path stroke="currentColor"/></svg><i></i></div>
+  <footer><output></output><span>SCANNING</span></footer>
+ </div>
+</div>
+</div>
+
 <script>
 'use strict'
-const bank={"layout":[{"label":"MoveShot","year":"2026","margin":0.07894736842105263,"r":0.680921052631579,"fh":483,"hover":[230,329.105,319.78999999999996,-5],"x":230,"y":501,"pos":[230,370,268,0]},{"year":"2026","label":"AI Workflow Study","pos":[547,386.5,241,0],"hover":[570.04,337.81,284.38,-7],"fh":443.5627306273063,"r":0.8589540412044374,"margin":0.14263074484944532,"x":595,"y":501},{"year":"2026","label":"Generative Media Pipelines","pos":[888,410,188,0],"hover":[922.56,366.08000000000004,221.83999999999997,6],"fh":421.2513661202186,"r":0.9044481054365733,"margin":0.14827018121911037,"x":960,"y":501},{"year":"2025","label":"Dynamic Video Automation","pos":[1325,389.5,231,0],"hover":[1325,341.71000000000004,272.58,5],"fh":444,"r":0.4669887278582931,"margin":0.14492753623188406,"x":1325,"y":501},{"year":"2024","label":"Video Automation","pos":[1690,375.5,263,0],"hover":[1690,324.83000000000004,310.34,-4],"fh":432.07608695652175,"r":0.8817891373801917,"margin":0.14376996805111822,"x":1690,"y":501},{"year":"2024","label":"Visual Presets","pos":[312,821.5,183,0],"hover":[272.64,783.86,212.27999999999997,5],"fh":406.2704081632653,"r":0.937799043062201,"margin":0.07177033492822966,"x":230,"y":909},{"year":"2023–24","label":"Redmi Note Launches","pos":[595,769,284,0],"hover":[595,723.28,329.44,7],"fh":444,"r":0.31629392971246006,"margin":0.14376996805111822,"x":595,"y":909},{"year":"2026","label":"Tools & Prototypes","pos":[960,719.22,135,0],"hover":[960,677.17,159.3,3],"fh":428.09778597785976,"r":0.8899835796387521,"margin":0.1477832512315271,"x":960,"y":909},{"year":"3 TREATS","label":"Pick & Mix","pos":[1325,792,244,0],"hover":[1325,744,279,-5],"fh":390,"r":1.27,"margin":0.055,"x":1325,"y":909}],"counterBG":["paper",0,109566,"image/jpeg"],"brandSlip":["paper",109566,29486,"image/webp"],"button":["shelf",0,21168,"image/webp"],"poster":["shelf",21168,30182,"image/webp"],"base":["shelf",51350,409930,"image/webp"],"p0":["shelf",461280,104596,"image/webp"],"viewed0":["shelf",565876,7476,"image/webp"],"label0":["shelf",573352,7096,"image/webp"],"p1":["shelf",580448,117964,"image/webp"],"viewed1":["shelf",698412,9082,"image/webp"],"label1":["shelf",707494,8926,"image/webp"],"p2":["shelf",716420,99722,"image/webp"],"viewed2":["shelf",816142,9886,"image/webp"],"label2":["shelf",826028,9762,"image/webp"],"p3":["shelf",835790,72052,"image/webp"],"viewed3":["shelf",907842,9520,"image/webp"],"label3":["shelf",917362,9304,"image/webp"],"p4":["shelf",926666,109394,"image/webp"],"viewed4":["shelf",1036060,8918,"image/webp"],"label4":["shelf",1044978,8524,"image/webp"],"p5":["shelf",1053502,168500,"image/webp"],"viewed5":["shelf",1222002,8368,"image/webp"],"label5":["shelf",1230370,8080,"image/webp"],"p6":["shelf",1238450,39694,"image/webp"],"viewed6":["shelf",1278144,9502,"image/webp"],"label6":["shelf",1287646,9318,"image/webp"],"p7":["shelf",1296964,116700,"image/webp"],"viewed7":["shelf",1413664,9120,"image/webp"],"label7":["shelf",1422784,9034,"image/webp"],"a":["shelf",1431818,10154,"image/webp"],"b":["shelf",1441972,25502,"image/webp"],"bucket":["shelf",1467474,95648,"image/webp"],"picked":["shelf",1563122,195810,"image/webp"],"glove":["shelf",1758932,4180,"image/webp"],"grab":["shelf",1763112,4450,"image/webp"],"fascia":["binder",0,96434,"image/webp"],"card1":["coupons",0,46138,"image/webp"],"card2":["coupons",46138,52152,"image/webp"],"card3":["coupons",98290,54092,"image/webp"],"card4":["coupons",152382,44954,"image/webp"],"card5":["coupons",197336,20724,"image/webp"],"insert":["paper",139052,180262,"image/webp"],"sleeve":["paper",319314,165934,"image/webp"],"film":["paper",485248,155582,"image/webp"],"strap":["paper",640830,197680,"image/webp"],"logo":["shelf",1767562,102478,"image/webp"],"ribbon0":["shelf",1870040,15480,"image/webp"],"ribbon1":["shelf",1885520,9538,"image/webp"],"ribbon2":["shelf",1895058,11590,"image/webp"],"smile":["shelf",1906648,4376,"image/webp"],"price0":["shelf",1911024,6334,"image/webp"],"price1":["shelf",1917358,7812,"image/webp"],"price2":["shelf",1925170,8682,"image/webp"],"price3":["shelf",1933852,8358,"image/webp"],"price4":["shelf",1942210,7734,"image/webp"],"price5":["shelf",1949944,7188,"image/webp"],"price6":["shelf",1957132,8336,"image/webp"],"price7":["shelf",1965468,7940,"image/webp"],"trial":["coupons",218060,102510,"image/webp"],"pick":["coupons",320570,98548,"image/webp"],"movieStrip":["coupons",419118,116294,"image/webp"],"sample3":["coupons",535412,36850,"image/webp"],"sample4":["coupons",572262,27016,"image/webp"],"p8":["shelf",1973408,130296,"image/webp"],"price8":["shelf",2103704,7092,"image/webp"],"label8":["shelf",2110796,7632,"image/webp"],"viewed8":["shelf",2118428,8222,"image/webp"],"dance":["coupons",599278,289330,"image/webp"],"takes":["studies",0,1891330,"image/webp"],"future":["shelf",2126650,60616,"image/webp"],"press_berry":["motion",0,16422,"image/webp"],"press_cta":["binder",96434,5376,"image/webp"],"press_desk":["shelf",2187266,94842,"image/webp"],"press_frame":["binder",101810,12752,"image/webp"],"press_hardware":["binder",114562,34820,"image/webp"],"press_leaf":["dm0",0,306434,"image/webp"],"press_leafBack":["binder",149382,32534,"image/webp"],"press_page0":["motion",16422,43734,"image/webp"],"press_page1":["motion",60156,52960,"image/webp"],"press_page2":["motion",113116,53260,"image/webp"],"press_page3":["motion",166376,52814,"image/webp"],"press_page4":["motion",219190,48692,"image/webp"],"press_pin":["motion",267882,1800,"image/webp"],"press_return0":["motion",269682,29250,"image/webp"],"press_return1":["motion",298932,27528,"image/webp"],"press_return2":["motion",326460,28342,"image/webp"],"press_stack":["binder",181916,31568,"image/webp"],"press_tag00":["motion",354802,14962,"image/webp"],"press_tag01":["motion",369764,16536,"image/webp"],"press_tag10":["motion",386300,15278,"image/webp"],"press_tag11":["motion",401578,17360,"image/webp"],"press_tag20":["motion",418938,15362,"image/webp"],"press_tag21":["motion",434300,17162,"image/webp"],"press_tagback":["motion",451462,10678,"image/webp"],"press_ticket0":["dm0",306434,7588,"image/webp"],"press_ticket1":["dm0",314022,7698,"image/webp"],"press_ticket2":["dm0",321720,5742,"image/webp"],"press_ticket3":["dm0",327462,7558,"image/webp"],"press_aiLeaf":["dm1",0,381394,"image/webp"],"press_binder":["rails",0,99214,"image/webp"],"press_flowName0":["flow0",0,43324,"image/webp"],"press_flowName1":["flow1",0,37328,"image/webp"],"press_flowName2":["flow2",0,53164,"image/webp"],"press_flowName3":["flow3",0,47166,"image/webp"],"press_intent0":["flow0",43324,38492,"image/webp"],"press_intent1":["flow1",37328,36202,"image/webp"],"press_intent2":["flow2",53164,39206,"image/webp"],"press_intent3":["flow3",47166,36562,"image/webp"],"press_lane0":["rails",99214,22292,"image/webp"],"press_lane1":["rails",121506,18438,"image/webp"],"press_lane2":["rails",139944,17392,"image/webp"],"press_node000":["flow0",81816,25160,"image/webp"],"press_node001":["flow0",106976,24576,"image/webp"],"press_node010":["flow0",131552,23326,"image/webp"],"press_node011":["flow0",154878,23978,"image/webp"],"press_node012":["flow0",178856,24142,"image/webp"],"press_node020":["flow0",202998,21794,"image/webp"],"press_node021":["flow0",224792,19780,"image/webp"],"press_node022":["flow0",244572,24880,"image/webp"],"press_node023":["flow0",269452,19948,"image/webp"],"press_node100":["flow1",73530,24820,"image/webp"],"press_node101":["flow1",98350,24232,"image/webp"],"press_node110":["flow1",122582,23160,"image/webp"],"press_node111":["flow1",145742,26236,"image/webp"],"press_node112":["flow1",171978,22922,"image/webp"],"press_node120":["flow1",194900,21642,"image/webp"],"press_node121":["flow1",216542,21776,"image/webp"],"press_node122":["flow1",238318,24430,"image/webp"],"press_node123":["flow1",262748,20200,"image/webp"],"press_node200":["flow2",92370,26914,"image/webp"],"press_node201":["flow2",119284,23554,"image/webp"],"press_node210":["flow2",142838,22634,"image/webp"],"press_node211":["flow2",165472,28154,"image/webp"],"press_node212":["flow2",193626,24200,"image/webp"],"press_node220":["flow2",217826,20846,"image/webp"],"press_node221":["flow2",238672,20638,"image/webp"],"press_node222":["flow2",259310,24242,"image/webp"],"press_node223":["flow2",283552,22038,"image/webp"],"press_node300":["flow3",83728,23766,"image/webp"],"press_node301":["flow3",107494,21928,"image/webp"],"press_node310":["flow3",129422,22878,"image/webp"],"press_node311":["flow3",152300,24438,"image/webp"],"press_node312":["flow3",176738,25994,"image/webp"],"press_node320":["flow3",202732,22222,"image/webp"],"press_node321":["flow3",224954,20536,"image/webp"],"press_node322":["flow3",245490,23270,"image/webp"],"press_node323":["flow3",268760,23344,"image/webp"],"press_price0":["dm1",381394,5294,"image/webp"],"press_price1":["dm1",386688,5028,"image/webp"],"press_price2":["dm1",391716,7930,"image/webp"],"press_price3":["dm1",399646,5708,"image/webp"],"press_result0":["flow0",289400,100008,"image/webp"],"press_result1":["flow1",282948,99504,"image/webp"],"press_result2":["flow2",305590,100592,"image/webp"],"press_result3":["flow3",292104,100834,"image/webp"],"press_sell0":["flow0",389408,105214,"image/webp"],"press_sell1":["flow1",382452,83788,"image/webp"],"press_sell2":["flow2",406182,97284,"image/webp"],"press_sell3":["flow3",392938,98308,"image/webp"],"press_thumb0":["flow0",494622,195020,"image/webp"],"press_thumb1":["flow1",466240,157594,"image/webp"],"press_thumb2":["flow2",503466,225136,"image/webp"],"press_thumb3":["flow3",491246,154004,"image/webp"],"press_clip0":["studio",0,168858,"image/webp"],"press_clip1":["studio",168858,167606,"image/webp"],"press_clip2":["studio",336464,160346,"image/webp"],"press_entry6":["dm6",0,362982,"image/webp"],"sample7":["coupons",888608,16176,"image/webp"],"press_entry7":["dm7",0,221194,"image/webp"],"samplen1201":["coupons",904784,23556,"image/webp"],"press_n1201":["note12",0,239204,"image/webp"],"press_n1202":["note12",239204,138906,"image/webp"],"press_n1203":["note12",378110,65362,"image/webp"],"press_n1204":["note12",443472,107356,"image/webp"],"press_n1205":["note12",550828,84900,"image/webp"],"press_n1206":["note12",635728,92142,"image/webp"],"press_n1207":["note12",727870,68040,"image/webp"],"samplen1208":["coupons",928340,14576,"image/webp"],"press_n1208":["note12",795910,64118,"image/webp"],"press_n1209":["note12",860028,61922,"image/webp"],"press_n1210":["note12",921950,53996,"image/webp"],"press_n1211":["note12",975946,136720,"image/webp"],"press_n1301":["note13",0,97712,"image/webp"],"press_n1302":["note13",97712,94710,"image/webp"],"press_n1303":["note13",192422,91496,"image/webp"],"press_n1304":["note13",283918,100954,"image/webp"],"press_n1305":["note13",384872,47002,"image/webp"],"samplen1306":["coupons",942916,10698,"image/webp"],"press_n1306":["note13",431874,46490,"image/webp"],"press_n1307":["note13",478364,75366,"image/webp"],"press_n1308":["note13",553730,64144,"image/webp"],"samplen1309":["coupons",953614,8430,"image/webp"],"press_n1309":["note13",617874,43688,"image/webp"],"press_n1310":["note13",661562,71222,"image/webp"],"press_n1311":["note13",732784,108754,"image/webp"],"press_panel6":["dm6",362982,12196,"image/webp"],"press_ref1":["invite",0,43050,"image/webp"],"press_ref3":["invite",43050,112410,"image/webp"],"press_ref4":["diary",0,250099,"image/jpeg"],"press_tile0":["toolkit",0,9584,"image/webp"],"press_tile1":["toolkit",9584,9486,"image/webp"],"press_tile2":["toolkit",19070,10368,"image/webp"],"press_tile3":["toolkit",29438,9158,"image/webp"],"press_tile4":["toolkit",38596,11444,"image/webp"],"press_tile5":["toolkit",50040,10360,"image/webp"],"press_tool0":["diary",250099,89736,"image/webp"],"press_tool1":["invite",155460,85704,"image/webp"],"press_tool2":["studio",496810,81068,"image/webp"],"press_tool3":["toolkit",60400,76656,"image/webp"],"press_entry2":["item2",0,305932,"image/webp"],"press_panel2":["item2",305932,16034,"image/webp"],"press_entry3":["item3",0,284006,"image/webp"],"press_panel3":["item3",284006,15970,"image/webp"],"press_entry4":["item4",0,301848,"image/webp"],"press_panel4":["item4",301848,14376,"image/webp"],"press_entry5":["item5",0,274510,"image/webp"],"press_panel5":["item5",274510,13766,"image/webp"],"sample8":["coupons",962044,31822,"image/webp"],"press_entry8":["dm8",0,295204,"image/webp"],"press_panel8":["dm8",295204,15154,"image/webp"],"idCard":["shelf",2282108,76702,"image/webp"],"idStrap":["shelf",2358810,13338,"image/webp"]};
-  const cv=document.querySelector('canvas'),c=cv.getContext('2d'),defs=bank.layout,images={}
+const bank={"layout":[{"label":"MoveShot","year":"2026","margin":0.07894736842105263,"r":0.680921052631579,"fh":483,"hover":[230,329.105,319.78999999999996,-5],"x":230,"y":501,"pos":[230,370,268,0]},{"year":"2026","label":"AI Workflow Study","pos":[547,386.5,241,0],"hover":[570.04,337.81,284.38,-7],"fh":443.5627306273063,"r":0.8589540412044374,"margin":0.14263074484944532,"x":595,"y":501},{"year":"2026","label":"Generative Media Pipelines","pos":[888,410,188,0],"hover":[922.56,366.08000000000004,221.83999999999997,6],"fh":421.2513661202186,"r":0.9044481054365733,"margin":0.14827018121911037,"x":960,"y":501},{"year":"2025","label":"Dynamic Video Automation","pos":[1325,389.5,231,0],"hover":[1325,341.71000000000004,272.58,5],"fh":444,"r":0.4669887278582931,"margin":0.14492753623188406,"x":1325,"y":501},{"year":"2024","label":"Video Automation","pos":[1690,375.5,263,0],"hover":[1690,324.83000000000004,310.34,-4],"fh":432.07608695652175,"r":0.8817891373801917,"margin":0.14376996805111822,"x":1690,"y":501},{"year":"2024","label":"Visual Presets","pos":[312,821.5,183,0],"hover":[272.64,783.86,212.27999999999997,5],"fh":406.2704081632653,"r":0.937799043062201,"margin":0.07177033492822966,"x":230,"y":909},{"year":"2023–24","label":"Redmi Note Launches","pos":[595,769,284,0],"hover":[595,723.28,329.44,7],"fh":444,"r":0.31629392971246006,"margin":0.14376996805111822,"x":595,"y":909},{"year":"2026","label":"Tools & Prototypes","pos":[960,719.22,135,0],"hover":[960,677.17,159.3,3],"fh":428.09778597785976,"r":0.8899835796387521,"margin":0.1477832512315271,"x":960,"y":909},{"year":"3 TREATS","label":"Pick & Mix","pos":[1325,792,244,0],"hover":[1325,744,279,-5],"fh":390,"r":1.27,"margin":0.055,"x":1325,"y":909}],"counterBG":["paper",0,109566,"image/jpeg"],"brandSlip":["paper",109566,29486,"image/webp"],"button":["shelf",0,21168,"image/webp"],"poster":["shelf",21168,30182,"image/webp"],"base":["shelf",51350,409930,"image/webp"],"p0":["shelf",461280,104596,"image/webp"],"viewed0":["shelf",565876,7476,"image/webp"],"label0":["shelf",573352,7096,"image/webp"],"p1":["shelf",580448,117964,"image/webp"],"viewed1":["shelf",698412,9082,"image/webp"],"label1":["shelf",707494,8926,"image/webp"],"p2":["shelf",716420,99722,"image/webp"],"viewed2":["shelf",816142,9886,"image/webp"],"label2":["shelf",826028,9762,"image/webp"],"p3":["shelf",835790,72052,"image/webp"],"viewed3":["shelf",907842,9520,"image/webp"],"label3":["shelf",917362,9304,"image/webp"],"p4":["shelf",926666,109394,"image/webp"],"viewed4":["shelf",1036060,8918,"image/webp"],"label4":["shelf",1044978,8524,"image/webp"],"p5":["shelf",1053502,168500,"image/webp"],"viewed5":["shelf",1222002,8368,"image/webp"],"label5":["shelf",1230370,8080,"image/webp"],"p6":["shelf",1238450,39694,"image/webp"],"viewed6":["shelf",1278144,9502,"image/webp"],"label6":["shelf",1287646,9318,"image/webp"],"p7":["shelf",1296964,116700,"image/webp"],"viewed7":["shelf",1413664,9120,"image/webp"],"label7":["shelf",1422784,9034,"image/webp"],"a":["shelf",1431818,10154,"image/webp"],"b":["shelf",1441972,25502,"image/webp"],"bucket":["shelf",1467474,95648,"image/webp"],"picked":["shelf",1563122,195810,"image/webp"],"glove":["shelf",1758932,4180,"image/webp"],"grab":["shelf",1763112,4450,"image/webp"],"fascia":["binder",0,96434,"image/webp"],"card1":["samples/02",0,46138,"image/webp"],"card2":["samples/03",0,52152,"image/webp"],"card3":["samples/04",0,54092,"image/webp"],"card4":["samples/05",0,44954,"image/webp"],"card5":["samples/06",0,20724,"image/webp"],"insert":["paper",139052,180262,"image/webp"],"sleeve":["paper",319314,165934,"image/webp"],"film":["paper",485248,155582,"image/webp"],"strap":["paper",640830,197680,"image/webp"],"logo":["shelf",1767562,102478,"image/webp"],"ribbon0":["shelf",1870040,15480,"image/webp"],"ribbon1":["shelf",1885520,9538,"image/webp"],"ribbon2":["shelf",1895058,11590,"image/webp"],"smile":["shelf",1906648,4376,"image/webp"],"price0":["shelf",1911024,6334,"image/webp"],"price1":["shelf",1917358,7812,"image/webp"],"price2":["shelf",1925170,8682,"image/webp"],"price3":["shelf",1933852,8358,"image/webp"],"price4":["shelf",1942210,7734,"image/webp"],"price5":["shelf",1949944,7188,"image/webp"],"price6":["shelf",1957132,8336,"image/webp"],"price7":["shelf",1965468,7940,"image/webp"],"movieStrip":["samples/02",46138,116294,"image/webp"],"sample3":["samples/05",44954,36850,"image/webp"],"sample4":["samples/06",20724,27016,"image/webp"],"p8":["shelf",1973408,130296,"image/webp"],"price8":["shelf",2103704,7092,"image/webp"],"label8":["shelf",2110796,7632,"image/webp"],"viewed8":["shelf",2118428,8222,"image/webp"],"dance":["samples/01",0,289330,"image/webp"],"takes":["studies",0,1891330,"image/webp"],"future":["shelf",2126650,60616,"image/webp"],"press_berry":["motion",0,16422,"image/webp"],"press_cta":["binder",96434,5376,"image/webp"],"press_desk":["shelf",2187266,94842,"image/webp"],"press_frame":["binder",101810,12752,"image/webp"],"press_hardware":["binder",114562,34820,"image/webp"],"press_leaf":["dm0",0,306434,"image/webp"],"press_leafBack":["binder",149382,32534,"image/webp"],"press_page0":["motion",16422,43734,"image/webp"],"press_page1":["motion",60156,52960,"image/webp"],"press_page2":["motion",113116,53260,"image/webp"],"press_page3":["motion",166376,52814,"image/webp"],"press_page4":["motion",219190,48692,"image/webp"],"press_pin":["motion",267882,1800,"image/webp"],"press_return0":["motion",269682,29250,"image/webp"],"press_return1":["motion",298932,27528,"image/webp"],"press_return2":["motion",326460,28342,"image/webp"],"press_stack":["binder",181916,31568,"image/webp"],"press_tag00":["motion",354802,14962,"image/webp"],"press_tag01":["motion",369764,16536,"image/webp"],"press_tag10":["motion",386300,15278,"image/webp"],"press_tag11":["motion",401578,17360,"image/webp"],"press_tag20":["motion",418938,15362,"image/webp"],"press_tag21":["motion",434300,17162,"image/webp"],"press_tagback":["motion",451462,10678,"image/webp"],"press_ticket0":["dm0",306434,7588,"image/webp"],"press_ticket1":["dm0",314022,7698,"image/webp"],"press_ticket2":["dm0",321720,5742,"image/webp"],"press_ticket3":["dm0",327462,7558,"image/webp"],"press_aiLeaf":["dm1",0,381394,"image/webp"],"press_binder":["rails",0,99214,"image/webp"],"press_flowName0":["flow0",0,43324,"image/webp"],"press_flowName1":["flow1",0,37328,"image/webp"],"press_flowName2":["flow2",0,53164,"image/webp"],"press_flowName3":["flow3",0,47166,"image/webp"],"press_intent0":["flow0",43324,38492,"image/webp"],"press_intent1":["flow1",37328,36202,"image/webp"],"press_intent2":["flow2",53164,39206,"image/webp"],"press_intent3":["flow3",47166,36562,"image/webp"],"press_lane0":["rails",99214,22292,"image/webp"],"press_lane1":["rails",121506,18438,"image/webp"],"press_lane2":["rails",139944,17392,"image/webp"],"press_node000":["flow0",81816,25160,"image/webp"],"press_node001":["flow0",106976,24576,"image/webp"],"press_node010":["flow0",131552,23326,"image/webp"],"press_node011":["flow0",154878,23978,"image/webp"],"press_node012":["flow0",178856,24142,"image/webp"],"press_node020":["flow0",202998,21794,"image/webp"],"press_node021":["flow0",224792,19780,"image/webp"],"press_node022":["flow0",244572,24880,"image/webp"],"press_node023":["flow0",269452,19948,"image/webp"],"press_node100":["flow1",73530,24820,"image/webp"],"press_node101":["flow1",98350,24232,"image/webp"],"press_node110":["flow1",122582,23160,"image/webp"],"press_node111":["flow1",145742,26236,"image/webp"],"press_node112":["flow1",171978,22922,"image/webp"],"press_node120":["flow1",194900,21642,"image/webp"],"press_node121":["flow1",216542,21776,"image/webp"],"press_node122":["flow1",238318,24430,"image/webp"],"press_node123":["flow1",262748,20200,"image/webp"],"press_node200":["flow2",92370,26914,"image/webp"],"press_node201":["flow2",119284,23554,"image/webp"],"press_node210":["flow2",142838,22634,"image/webp"],"press_node211":["flow2",165472,28154,"image/webp"],"press_node212":["flow2",193626,24200,"image/webp"],"press_node220":["flow2",217826,20846,"image/webp"],"press_node221":["flow2",238672,20638,"image/webp"],"press_node222":["flow2",259310,24242,"image/webp"],"press_node223":["flow2",283552,22038,"image/webp"],"press_node300":["flow3",83728,23766,"image/webp"],"press_node301":["flow3",107494,21928,"image/webp"],"press_node310":["flow3",129422,22878,"image/webp"],"press_node311":["flow3",152300,24438,"image/webp"],"press_node312":["flow3",176738,25994,"image/webp"],"press_node320":["flow3",202732,22222,"image/webp"],"press_node321":["flow3",224954,20536,"image/webp"],"press_node322":["flow3",245490,23270,"image/webp"],"press_node323":["flow3",268760,23344,"image/webp"],"press_price0":["dm1",381394,5294,"image/webp"],"press_price1":["dm1",386688,5028,"image/webp"],"press_price2":["dm1",391716,7930,"image/webp"],"press_price3":["dm1",399646,5708,"image/webp"],"press_result0":["flow0",289400,100008,"image/webp"],"press_result1":["flow1",282948,99504,"image/webp"],"press_result2":["flow2",305590,100592,"image/webp"],"press_result3":["flow3",292104,100834,"image/webp"],"press_sell0":["flow0",389408,105214,"image/webp"],"press_sell1":["flow1",382452,83788,"image/webp"],"press_sell2":["flow2",406182,97284,"image/webp"],"press_sell3":["flow3",392938,98308,"image/webp"],"press_thumb0":["flow0",494622,195020,"image/webp"],"press_thumb1":["flow1",466240,157594,"image/webp"],"press_thumb2":["flow2",503466,225136,"image/webp"],"press_thumb3":["flow3",491246,154004,"image/webp"],"press_clip0":["studio",0,168858,"image/webp"],"press_clip1":["studio",168858,167606,"image/webp"],"press_clip2":["studio",336464,160346,"image/webp"],"press_entry6":["dm6",0,362982,"image/webp"],"sample7":["samples/08",0,16176,"image/webp"],"press_entry7":["dm7",0,221194,"image/webp"],"samplen1201":["samples/07",0,23556,"image/webp"],"press_n1201":["note12",0,239204,"image/webp"],"press_n1202":["note12",239204,138906,"image/webp"],"press_n1203":["note12",378110,65362,"image/webp"],"press_n1204":["note12",443472,107356,"image/webp"],"press_n1205":["note12",550828,84900,"image/webp"],"press_n1206":["note12",635728,92142,"image/webp"],"press_n1207":["note12",727870,68040,"image/webp"],"samplen1208":["samples/07",23556,14576,"image/webp"],"press_n1208":["note12",795910,64118,"image/webp"],"press_n1209":["note12",860028,61922,"image/webp"],"press_n1210":["note12",921950,53996,"image/webp"],"press_n1211":["note12",975946,136720,"image/webp"],"press_n1301":["note13",0,97712,"image/webp"],"press_n1302":["note13",97712,94710,"image/webp"],"press_n1303":["note13",192422,91496,"image/webp"],"press_n1304":["note13",283918,100954,"image/webp"],"press_n1305":["note13",384872,47002,"image/webp"],"samplen1306":["samples/07",38132,10698,"image/webp"],"press_n1306":["note13",431874,46490,"image/webp"],"press_n1307":["note13",478364,75366,"image/webp"],"press_n1308":["note13",553730,64144,"image/webp"],"samplen1309":["samples/07",48830,8430,"image/webp"],"press_n1309":["note13",617874,43688,"image/webp"],"press_n1310":["note13",661562,71222,"image/webp"],"press_n1311":["note13",732784,108754,"image/webp"],"press_panel6":["dm6",362982,12196,"image/webp"],"press_ref1":["invite",0,43050,"image/webp"],"press_ref3":["invite",43050,112410,"image/webp"],"press_ref4":["diary",0,250099,"image/jpeg"],"press_tile0":["toolkit",0,9584,"image/webp"],"press_tile1":["toolkit",9584,9486,"image/webp"],"press_tile2":["toolkit",19070,10368,"image/webp"],"press_tile3":["toolkit",29438,9158,"image/webp"],"press_tile4":["toolkit",38596,11444,"image/webp"],"press_tile5":["toolkit",50040,10360,"image/webp"],"press_tool0":["diary",250099,89736,"image/webp"],"press_tool1":["invite",155460,85704,"image/webp"],"press_tool2":["studio",496810,81068,"image/webp"],"press_tool3":["toolkit",60400,76656,"image/webp"],"press_entry2":["item2",0,305932,"image/webp"],"press_panel2":["item2",305932,16034,"image/webp"],"press_entry3":["item3",0,284006,"image/webp"],"press_panel3":["item3",284006,15970,"image/webp"],"press_entry4":["item4",0,301848,"image/webp"],"press_panel4":["item4",301848,14376,"image/webp"],"press_entry5":["item5",0,274510,"image/webp"],"press_panel5":["item5",274510,13766,"image/webp"],"sample8":["samples/09",0,31822,"image/webp"],"press_entry8":["dm8",0,295204,"image/webp"],"press_panel8":["dm8",295204,15154,"image/webp"],"idCard":["shelf",2282108,76702,"image/webp"],"idStrap":["shelf",2358810,13338,"image/webp"]};
+  const cv=document.querySelector('#preview canvas'),c=cv.getContext('2d'),defs=bank.layout,images={}
 const rad=Math.PI/180,cl=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)),mix=(a,b,z)=>a+(b-a)*z,sm=z=>cl(z)**2*(3-2*cl(z)),out=z=>1-(1-cl(z))**3
 const blend=(a,b,z)=>a.map((v,i)=>mix(v,b[i],z))
 const animated=!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -3065,6 +3106,7 @@ const CallButton=(()=>{
  return {image,called(){called=true;over=false;start=-1e5}}
 })()
 
+const samplePack=id=>'samples/0'+(id+1)
 const Merch=(()=>{
  const blue='#131f3e',yellow='#ffdc13',red='#b80d16',paper='#fffbed'
  const calm= !animated
@@ -3395,12 +3437,55 @@ const Merch=(()=>{
      c.restore()
    }
  }
+ // The ticket and its hit area must be available even on an offline shelf.
+ // Print both types locally at 2x, with the same cut lines as the shelf clips.
+ const tickets=[]
+ function ticketStock(pick){
+   const index=Number(pick)
+   if(tickets[index])return tickets[index]
+   const paper=document.createElement('canvas')
+   paper.width=940;paper.height=676
+   const g=paper.getContext('2d')
+   g.scale(2,2);g.translate(29,23)
+   g.beginPath()
+   for(let j=0;j<=80;j++)g.lineTo(j*412/80,j%2?3:0)
+   g.arc(412,244,9,-Math.PI/2,-Math.PI*1.5,true)
+   for(let j=80;j>=0;j--)g.lineTo(j*412/80,j%2?283:286)
+   g.arc(0,244,9,Math.PI/2,-Math.PI/2,true)
+   g.closePath()
+   g.save();g.shadowColor='#170e2359';g.shadowBlur=18;g.shadowOffsetY=13;g.shadowOffsetX=9
+   g.fillStyle=pick?'#ff9db8':'#ffdf1c';g.fill();g.restore()
+   g.fillStyle='#fff9e7';g.fillRect(0,61,412,171)
+   g.strokeStyle=blue;g.lineWidth=1.3;g.setLineDash([6,5])
+   g.beginPath();g.moveTo(14,244);g.lineTo(398,244);g.stroke()
+   const text=pick?'STAFF PICK':'FREE SAMPLE'
+   g.font='900 48px Helvetica,Arial,sans-serif';g.letterSpacing='-1.9px'
+   g.translate(13,50);g.scale((pick?213:259)/g.measureText(text).width,1)
+   g.fillStyle=g.strokeStyle='#bf2219';g.lineWidth=1.25;g.setLineDash([])
+   g.fillText(text,0,0);g.strokeText(text,0,0)
+   // Fine paper fibres, painted only once per stock colour.
+   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop'
+   let seed=791
+   const noise=()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296
+   for(const ink of ['#af401512','#ffffe029']){
+     g.fillStyle=ink
+     for(let i=0;i<8500;i++){
+       const x=58+noise()*824,y=46+noise()*572
+       if(y<168||y>508||x<82||x>858)g.fillRect(x,y,1+noise()*3,1.4)
+     }
+   }
+   return tickets[index]=paper
+ }
  function samples(id,sec){
-   if(!saveData)ensure('coupons')
-   if(!loadedPacks.has('coupons')){
-     c.fillStyle='#fff9df';c.fillRect(12,61,388,207)
-     const d=defs[id],h=155
-     product(id,[206,151,h,-4]);return
+   const pack=samplePack(id)
+   if(!loadedPacks.has(pack)){
+     if(!navigator.connection?.saveData)ensure(pack)
+     const h=id<5?171:207
+     c.save();c.fillStyle='#fff9df';c.fillRect(12,61,388,h)
+     c.beginPath();c.rect(12,61,388,h);c.clip()
+     c.shadowColor='#3f130f38';c.shadowBlur=8;c.shadowOffsetY=4
+     product(id,[206,61+h/2,h-24,-5]);c.restore()
+     return
    }
    if(id===0){ Move.sample(sec);return }
    if(id===6){ Move.editionSample(id,sec);return }
@@ -3439,14 +3524,14 @@ const Merch=(()=>{
    c.restore()
  }
  function paperSample(now){
-   if(coupon<0||alpha<.001||!loadedPacks.has('coupons'))return
+   if(coupon<0||alpha<.001)return
    const i=coupon,s=defs[i],dir=i<5?1:-1,age=calm?0:(now-issued)*.001
    const amp=1-(1-alpha)**3
    const bob=spin(age,18,5)
    const angle=(i%2?1:-1)*(2.8+3.8*bob)
    const edge=dir===1?586:lowerSlip.bottom+19
    const height=dir===1?286:lowerSlip.bottom-lowerSlip.top
-   const stock=images[deal===i?'pick':'trial']
+   const stock=ticketStock(deal===i)
    slipAngle=angle*rad
    c.save();c.translate(couponX(i),edge)
    c.rotate(slipAngle);c.scale(.845+amp*.055,amp+.09*bob)
@@ -3522,15 +3607,14 @@ const Merch=(()=>{
      if(aim>=0){wells[aim].entered=now;if(!saveData)projectReady(aim)}
    }
    const wanted=aim>=0&&(now-since>(featured===aim?125:300)||pin===aim)?aim:-1
-   if(wanted!==coupon){
+   if(wanted!==coupon||(wanted>=0&&featured===wanted&&deal!==wanted)){
      alpha=calm?0:cl(alpha-dt*10)
      if(alpha<=0){
-       if(wanted>=0&&!saveData)ensure('coupons')
        coupon=wanted;issued=now;deal=featured
        if(coupon>=0)Foley.play("packet",.093,1.49,0,couponX(coupon))
      }
    }
-   if(coupon>=0&&wanted===coupon)alpha=calm?1:cl(alpha+dt*5)
+   if(coupon>=0&&wanted===coupon&&(featured!==wanted||deal===wanted))alpha=calm?1:cl(alpha+dt*5)
    if(!browsing)alpha=0
    draw('base',960,540,1920,1080)
    drawBelt(dt,category)
@@ -3742,7 +3826,7 @@ const Pocket=(()=>{
    if(pinned>=0)coupon(t)
    tape(t)
  }
- let lesson=-1
+ let lesson=-1,staffPick=false
  function teach(t){lesson=t;performance.mark('shop-guide')}
  function tour(t){
    if(!live||mode!=='shelf')return
@@ -3778,8 +3862,8 @@ const Pocket=(()=>{
    c.save();c.clearRect(0,0,600,550);Merch.samples(pinned,(t-since)/1000);c.restore()
    const a=animated?out((t-since)/230):1
    const y=(head+foot)*.5
-   rot(201,y,-4+5*(1-a));g.scale(.92+.08*a,.92+.08*a);g.save();shadow(8);box(-165,-155,330,310,yellow,4);g.restore()
-   txt('FREE SAMPLE',-149,-121,29,red,199);promoSeal(g,77,-131,20)
+   rot(201,y,-4+5*(1-a));g.scale(.92+.08*a,.92+.08*a);g.save();shadow(8);box(-165,-155,330,310,staffPick?'#ff9db8':yellow,4);g.restore()
+   txt(staffPick?'STAFF PICK':'FREE SAMPLE',-149,-121,29,red,199);promoSeal(g,77,-131,20)
    txt('#'+two(pinned+1),147,-122,23,navy,80,'right',mono)
    piece(cv,12,61,388,pinned===0?171:pinned>=5?207:171,-149,-106,298,158)
    txt(defs[pinned].label,0,86,24,navy,291,'center');tag(-100,98,200,43,'Open project ↗','',false,2,20)
@@ -4103,6 +4187,7 @@ const Pocket=(()=>{
     else if(key==='help'){pinned=-1;teach(v);Foley.play('packet',.19,1.08)}
     else if(key==='call'){pinned=-1;frozen=document.createElement('canvas');frozen.width=phone.width;frozen.height=phone.height;frozen.getContext('2d').drawImage(phone,0,0);openStaff()}
     else if(key==='lucky'){
+       staffPick=true
        const i=[7,6,0,1,8,5,4,3,2].find(j=>!viewed.some(r=>r.id===j))??Math.floor(Math.random()*9)
        target=cl(defs[i].x-201/z,0,max);pinned=i;since=v;Foley.play('packet',.2,.9)
     }
@@ -4280,7 +4365,7 @@ const Pocket=(()=>{
  function render(t){
    const dt=cl(t-prevTime,0,55);prevTime=t;spots=[];pointer=null
    if(touch&&touch.id>=0&&!touch.behave&&t-touch.t>423){
-      touch.behave='sample';pinned=touch.id;since=t;Foley.play('packet',.2,1.1)
+     touch.behave='sample';staffPick=false;pinned=touch.id;since=t;Foley.play('packet',.2,1.1)
    }
    if(trip){
      phoneTrip(t,dt)
@@ -4310,7 +4395,7 @@ function projectReady(i){
  return ensure('binder')&&cover
 }
 function details(i,j){
- if(i===0)return ['motion','coupons']
+ if(i===0)return ['motion',samplePack(0)]
  if(i===1)return ['rails','flow'+j]
  if(i===6)return [j===0?'note13':'note12']
  return []
